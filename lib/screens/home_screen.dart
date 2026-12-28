@@ -1,0 +1,251 @@
+import 'package:flutter/material.dart';
+import '../state/fit_rex_store.dart';
+import '../theme/app_theme.dart';
+
+class HomeScreen extends StatelessWidget {
+  final FitRexStore store;
+  final VoidCallback onStartWorkout;
+  final VoidCallback onOpenCalories;
+
+  const HomeScreen({
+    super.key,
+    required this.store,
+    required this.onStartWorkout,
+    required this.onOpenCalories,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final doneCount = store.weekDays.where((d) => d.done).length;
+    final kcal = store.totalKcal;
+    final pct = (kcal / store.kcalGoal).clamp(0.0, 1.0);
+    final rem = (store.kcalGoal - kcal).clamp(0, 99999);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      children: [
+        const Text(
+          'TEMPO / GÜNLÜK ÖZET',
+          style: TextStyle(
+            color: FitRexColors.gold,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+          ),
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Merhaba, Türker',
+          style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 14),
+
+        // Haftalık Takvim Kartı
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Expanded(
+                      child: Text('Bu Hafta (Aralık 2026)',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('$doneCount / 4 gün tamamlandı',
+                        style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: store.weekDays.map((d) {
+                    final bg = d.done
+                        ? FitRexColors.green.withValues(alpha: 0.16)
+                        : d.isToday
+                            ? FitRexColors.gold.withValues(alpha: 0.14)
+                            : FitRexColors.cardAlt;
+                    final border = d.done
+                        ? FitRexColors.green.withValues(alpha: 0.5)
+                        : d.isToday
+                            ? FitRexColors.gold
+                            : Colors.transparent;
+                    final fg = d.done
+                        ? const Color(0xFF6EE7B7)
+                        : d.isToday
+                            ? FitRexColors.gold
+                            : FitRexColors.text;
+                    return Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: bg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: border),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(d.label,
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: d.done || d.isToday ? fg : FitRexColors.muted)),
+                            const SizedBox(height: 3),
+                            Text(d.done ? '✓' : '${d.dayNum}',
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w800, color: fg)),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Günlük Kalori Kartı
+        InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onOpenCalories,
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Günlük kalori',
+                          style: TextStyle(color: FitRexColors.muted, fontSize: 13)),
+                      Text(
+                        store.workoutFinished ? '⚡ Eforla Güncellendi' : '↗ Detay',
+                        style: const TextStyle(
+                            color: FitRexColors.gold,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        '$kcal',
+                        style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            fontFamily: 'monospace'),
+                      ),
+                      Text(
+                        ' / ${store.kcalGoal} kcal',
+                        style: const TextStyle(
+                            color: FitRexColors.muted,
+                            fontSize: 14,
+                            fontFamily: 'monospace'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: pct,
+                      minHeight: 8,
+                      backgroundColor: FitRexColors.cardAlt,
+                      valueColor: const AlwaysStoppedAnimation(FitRexColors.gold),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Hedefin %${(pct * 100).round()}\'i',
+                          style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
+                      Text('$rem kcal kaldı',
+                          style: const TextStyle(
+                              color: FitRexColors.gold,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Antrenman Kartı
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text('BUGÜNÜN ANTRENMANI',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: FitRexColors.gold,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.1)),
+                    ),
+                    SizedBox(width: 8),
+                    Text('24 Aralık · Perşembe',
+                        style: TextStyle(color: FitRexColors.muted, fontSize: 12)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  store.hasActiveWorkout
+                      ? store.activeWorkoutName
+                      : '${store.savedWorkouts.length} kayıtlı program hazır',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  store.hasActiveWorkout
+                      ? '${store.exercises.length} egzersiz · ${store.totalSets} set devam ediyor'
+                      : 'Yeni antrenman başlat veya kayıtlı programlarından seç',
+                  style: const TextStyle(color: FitRexColors.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: onStartWorkout,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      store.hasActiveWorkout ? 'Antrenmana Devam Et' : 'Antrenmanlara Git',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: FitRexColors.gold,
+                      foregroundColor: const Color(0xFF111317),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -1,0 +1,266 @@
+class WorkoutSet {
+  String prev;
+  double kg;
+  int reps;
+  bool done;
+  String note;
+
+  WorkoutSet({
+    required this.prev,
+    required this.kg,
+    required this.reps,
+    this.done = false,
+    this.note = '',
+  });
+
+  WorkoutSet copyReset() => WorkoutSet(
+        prev: '${kg == kg.roundToDouble() ? kg.toInt() : kg} kg × $reps',
+        kg: kg,
+        reps: reps,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'prev': prev,
+        'kg': kg,
+        'reps': reps,
+        'done': done,
+        'note': note,
+      };
+
+  factory WorkoutSet.fromJson(Map<String, dynamic> json) => WorkoutSet(
+        prev: json['prev'] as String? ?? '-',
+        kg: (json['kg'] as num?)?.toDouble() ?? 0,
+        reps: (json['reps'] as num?)?.toInt() ?? 10,
+        done: json['done'] as bool? ?? false,
+        note: json['note'] as String? ?? '',
+      );
+}
+
+class WorkoutExercise {
+  final String name;
+  final String region;
+  final String meta;
+  final bool isTimeBased;
+  final List<WorkoutSet> sets;
+
+  WorkoutExercise({
+    required this.name,
+    required this.region,
+    required this.meta,
+    this.isTimeBased = false,
+    required this.sets,
+  });
+
+  WorkoutExercise copyReset() => WorkoutExercise(
+        name: name,
+        region: region,
+        meta: meta,
+        isTimeBased: isTimeBased,
+        sets: sets.map((s) => s.copyReset()).toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'region': region,
+        'meta': meta,
+        'isTimeBased': isTimeBased,
+        'sets': sets.map((s) => s.toJson()).toList(),
+      };
+
+  factory WorkoutExercise.fromJson(Map<String, dynamic> json) => WorkoutExercise(
+        name: json['name'] as String? ?? '',
+        region: json['region'] as String? ?? 'Genel',
+        meta: json['meta'] as String? ?? '',
+        isTimeBased: json['isTimeBased'] as bool? ?? false,
+        sets: ((json['sets'] as List?) ?? [])
+            .map((e) => WorkoutSet.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+}
+
+class SavedWorkout {
+  final String id;
+  final String name;
+  final List<WorkoutExercise> exercises;
+
+  const SavedWorkout({
+    required this.id,
+    required this.name,
+    required this.exercises,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'exercises': exercises.map((e) => e.toJson()).toList(),
+      };
+
+  factory SavedWorkout.fromJson(Map<String, dynamic> json) => SavedWorkout(
+        id: json['id'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        exercises: ((json['exercises'] as List?) ?? [])
+            .map((e) => WorkoutExercise.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+}
+
+class MealEntry {
+  final String name;
+  final int kcal;
+  final int protein;
+  final int carbs;
+  final int fat;
+
+  const MealEntry({
+    required this.name,
+    required this.kcal,
+    required this.protein,
+    required this.carbs,
+    required this.fat,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'kcal': kcal,
+        'protein': protein,
+        'carbs': carbs,
+        'fat': fat,
+      };
+
+  factory MealEntry.fromJson(Map<String, dynamic> json) => MealEntry(
+        name: json['name'] as String? ?? '',
+        kcal: (json['kcal'] as num?)?.toInt() ?? 0,
+        protein: (json['protein'] as num?)?.toInt() ?? 0,
+        carbs: (json['carbs'] as num?)?.toInt() ?? 0,
+        fat: (json['fat'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class HistoryItem {
+  final String name;
+  final String detail;
+  final String note;
+
+  const HistoryItem({
+    required this.name,
+    required this.detail,
+    required this.note,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'detail': detail,
+        'note': note,
+      };
+
+  factory HistoryItem.fromJson(Map<String, dynamic> json) => HistoryItem(
+        name: json['name'] as String? ?? '',
+        detail: json['detail'] as String? ?? '',
+        note: json['note'] as String? ?? '',
+      );
+}
+
+class WorkoutHistoryDay {
+  final String id;
+  final int day;
+  final String title;
+  final String duration;
+  final String volume;
+  final List<HistoryItem> items;
+  final List<WorkoutExercise> exercises;
+
+  const WorkoutHistoryDay({
+    required this.id,
+    required this.day,
+    required this.title,
+    required this.duration,
+    required this.volume,
+    required this.items,
+    this.exercises = const [],
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'day': day,
+        'title': title,
+        'duration': duration,
+        'volume': volume,
+        'items': items.map((i) => i.toJson()).toList(),
+        'exercises': exercises.map((e) => e.toJson()).toList(),
+      };
+
+  factory WorkoutHistoryDay.fromJson(Map<String, dynamic> json) =>
+      WorkoutHistoryDay(
+        id: json['id'] as String? ?? 'h_${json['day'] ?? 1}',
+        day: (json['day'] as num?)?.toInt() ?? 1,
+        title: json['title'] as String? ?? '',
+        duration: json['duration'] as String? ?? '',
+        volume: json['volume'] as String? ?? '',
+        items: ((json['items'] as List?) ?? [])
+            .map((e) => HistoryItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+        exercises: ((json['exercises'] as List?) ?? [])
+            .map((e) => WorkoutExercise.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+}
+
+class RegionExercise {
+  final String regionId;
+  final String name;
+  final String equipment;
+  final double defaultKg;
+  final int defaultSets;
+  final int defaultReps;
+  final bool isTimeBased;
+  final bool isCustom;
+
+  const RegionExercise({
+    this.regionId = '',
+    required this.name,
+    required this.equipment,
+    this.defaultKg = 20,
+    this.defaultSets = 3,
+    this.defaultReps = 10,
+    this.isTimeBased = false,
+    this.isCustom = false,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'regionId': regionId,
+        'name': name,
+        'equipment': equipment,
+        'defaultKg': defaultKg,
+        'defaultSets': defaultSets,
+        'defaultReps': defaultReps,
+        'isTimeBased': isTimeBased,
+        'isCustom': isCustom,
+      };
+
+  factory RegionExercise.fromJson(Map<String, dynamic> json) => RegionExercise(
+        regionId: json['regionId'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        equipment: json['equipment'] as String? ?? 'Özel',
+        defaultKg: (json['defaultKg'] as num?)?.toDouble() ?? 20,
+        defaultSets: (json['defaultSets'] as num?)?.toInt() ?? 3,
+        defaultReps: (json['defaultReps'] as num?)?.toInt() ?? 10,
+        isTimeBased: json['isTimeBased'] as bool? ?? false,
+        isCustom: json['isCustom'] as bool? ?? true,
+      );
+}
+
+class BodyRegion {
+  final String id;
+  final String name;
+  final String subtitle;
+  final String emoji;
+  final List<RegionExercise> exercises;
+
+  const BodyRegion({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.emoji,
+    required this.exercises,
+  });
+}
