@@ -2,8 +2,6 @@
 
 **Fit-Rex**, düzenli spor yapan bireylerin antrenman hacmi (set, ağırlık, tekrar/süre, kişisel notlar) ile günlük kalori ve makro dengesini tek bir sezgisel mobil arayüzde birleştiren hepsi-bir-arada fitness asistanıdır.
 
-> İzmir Bakırçay Üniversitesi · Bilgisayar Mühendisliği · BİL 4009 Projesi
-
 ---
 
 ## Temel Özellikler
@@ -53,7 +51,6 @@ flutter run
 
 ---
 
-## Proje Ekibi
+## Geliştirici
 
-- **Türker Mehder** — Mobil (Flutter), UI/UX & Ürün Geliştirme
-- **Selçuk Uğurlu** — Backend Mimarisi & Pazarlama
+- **Türker Mehder** — Mobil (Flutter) & Ürün Geliştirme
