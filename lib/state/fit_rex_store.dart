@@ -333,10 +333,8 @@ class FitRexStore extends ChangeNotifier {
       cGoal = (data['cGoal'] as num?)?.toInt() ?? 260;
       fGoal = (data['fGoal'] as num?)?.toInt() ?? 80;
       workoutFinishedToday = data['workoutFinishedToday'] as bool? ?? false;
-      baseKcalGoal = (data['baseKcalGoal'] as num?)?.toInt() ??
-          (kcalGoal - (workoutFinishedToday ? 350 : 0));
-      basePGoal = (data['basePGoal'] as num?)?.toInt() ??
-          (pGoal - (workoutFinishedToday ? 20 : 0));
+      baseKcalGoal = (data['baseKcalGoal'] as num?)?.toInt() ?? kcalGoal;
+      basePGoal = (data['basePGoal'] as num?)?.toInt() ?? pGoal;
       baseCGoal = (data['baseCGoal'] as num?)?.toInt() ?? cGoal;
       baseFGoal = (data['baseFGoal'] as num?)?.toInt() ?? fGoal;
       mealsDateKey = data['mealsDateKey'] as String? ?? todayKey;
@@ -821,8 +819,6 @@ class FitRexStore extends ChangeNotifier {
 
     if (!workoutFinishedToday) {
       workoutFinishedToday = true;
-      kcalGoal += 350;
-      pGoal += 20;
     }
 
     historyList.insert(
@@ -881,8 +877,8 @@ class FitRexStore extends ChangeNotifier {
     basePGoal = protein.clamp(10, 500);
     baseCGoal = carbs.clamp(10, 1000);
     baseFGoal = fat.clamp(10, 400);
-    kcalGoal = baseKcalGoal + (workoutFinishedToday ? 350 : 0);
-    pGoal = basePGoal + (workoutFinishedToday ? 20 : 0);
+    kcalGoal = baseKcalGoal;
+    pGoal = basePGoal;
     cGoal = baseCGoal;
     fGoal = baseFGoal;
     _save();

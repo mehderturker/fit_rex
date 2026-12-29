@@ -16,6 +16,8 @@ class CaloriesScreen extends StatelessWidget {
     final kcal = store.totalKcal;
     final ratio = (kcal / store.kcalGoal).clamp(0.0, 1.0);
     final rem = (store.kcalGoal - kcal).clamp(0, 99999);
+    final over = (kcal - store.kcalGoal).clamp(0, 99999);
+    final progressColor = calorieProgressColor(kcal, store.kcalGoal);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -72,7 +74,10 @@ class CaloriesScreen extends StatelessWidget {
                   width: 164,
                   height: 164,
                   child: CustomPaint(
-                    painter: _CalorieRingPainter(ratio: ratio),
+                    painter: _CalorieRingPainter(
+                      ratio: ratio,
+                      color: progressColor,
+                    ),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -123,11 +128,15 @@ class CaloriesScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  rem > 0
-                      ? '$rem kcal daha alabilirsiniz'
-                      : 'Günlük kalori hedefi tamamlandı! ✓',
-                  style: const TextStyle(
-                      color: FitRexColors.gold,
+                  over > 0
+                      ? 'Günlük sınır $over kcal aşıldı!'
+                      : rem == 0
+                          ? 'Günlük kalori sınırına ulaşıldı ✓'
+                          : rem <= 400
+                              ? 'Son $rem kcal kaldı'
+                              : '$rem kcal daha alabilirsiniz',
+                  style: TextStyle(
+                      color: progressColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w700),
                 ),
@@ -264,28 +273,6 @@ class CaloriesScreen extends StatelessWidget {
                     'Kendi hedefinize göre günlük kalori ve makro sınırlarını düzenleyin.',
                     style: TextStyle(color: FitRexColors.muted, fontSize: 12.5),
                   ),
-                  if (store.workoutFinishedToday) ...[
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: FitRexColors.gold.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: FitRexColors.gold.withValues(alpha: 0.4)),
-                      ),
-                      child: const Text(
-                        '⚡ Bugünkü antrenman bonusu (+350 kcal, +20g Protein) temel hedefinize eklenir.',
-                        style: TextStyle(
-                          color: FitRexColors.gold,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
@@ -615,9 +602,16 @@ class _MacroCard extends StatelessWidget {
   }
 }
 
+Color calorieProgressColor(int kcal, int goal) {
+  if (kcal > goal) return FitRexColors.red;
+  if (goal - kcal <= 400) return FitRexColors.gold;
+  return FitRexColors.green;
+}
+
 class _CalorieRingPainter extends CustomPainter {
   final double ratio;
-  const _CalorieRingPainter({required this.ratio});
+  final Color color;
+  const _CalorieRingPainter({required this.ratio, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -630,7 +624,7 @@ class _CalorieRingPainter extends CustomPainter {
       ..strokeWidth = 12;
 
     final fgPaint = Paint()
-      ..color = FitRexColors.gold
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 12
       ..strokeCap = StrokeCap.round;
@@ -647,7 +641,7 @@ class _CalorieRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CalorieRingPainter oldDelegate) =>
-      oldDelegate.ratio != ratio;
+      oldDelegate.ratio != ratio || oldDelegate.color != color;
 }
 
 class _EditGoalsPillButton extends StatelessWidget {
