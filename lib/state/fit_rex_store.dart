@@ -563,6 +563,21 @@ class FitRexStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateSavedWorkout(
+      String id, String newName, List<WorkoutExercise> updatedExercises) {
+    final idx = savedWorkouts.indexWhere((w) => w.id == id);
+    if (idx == -1) return;
+    final cleanName =
+        newName.trim().isEmpty ? savedWorkouts[idx].name : newName.trim();
+    savedWorkouts[idx] = SavedWorkout(
+      id: id,
+      name: cleanName,
+      exercises: updatedExercises.map((e) => e.copyReset()).toList(),
+    );
+    _save();
+    notifyListeners();
+  }
+
   void addCustomExerciseToLibrary({
     required String regionId,
     required String regionName,
