@@ -9,12 +9,14 @@ import '../widgets/swipe_to_reveal_delete.dart';
 class RegionsPickerPage extends StatefulWidget {
   final FitRexStore store;
   final ValueChanged<WorkoutExercise>? onExercisePicked;
+  final ValueChanged<WorkoutExercise>? onExerciseRemoved;
   final bool isBrowseOnly;
 
   const RegionsPickerPage({
     super.key,
     required this.store,
     this.onExercisePicked,
+    this.onExerciseRemoved,
     this.isBrowseOnly = false,
   });
 
@@ -26,7 +28,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
   String? _selectedRegionId;
   String _query = '';
   bool _advancedMode = false;
-  final Set<String> _addedNames = {};
+  final List<WorkoutExercise> _addedExercises = [];
 
   @override
   Widget build(BuildContext context) {
@@ -63,14 +65,6 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
             ),
             actions: [
-              if (!widget.isBrowseOnly && _addedNames.isNotEmpty)
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text('Bitti (${_addedNames.length})',
-                      style: const TextStyle(
-                          color: FitRexColors.green,
-                          fontWeight: FontWeight.w800)),
-                ),
               if (!widget.isBrowseOnly)
                 TextButton.icon(
                   onPressed: () => openCustomExerciseSheet(
@@ -78,7 +72,10 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                     widget.store,
                     initialRegionId:
                         _advancedMode ? null : _selectedRegionId,
-                    onExercisePicked: widget.onExercisePicked,
+                    onExercisePicked: (ex) {
+                      setState(() => _addedExercises.add(ex));
+                      widget.onExercisePicked?.call(ex);
+                    },
                   ),
                   icon: const Icon(Icons.add_rounded,
                       size: 18, color: FitRexColors.gold),
@@ -89,16 +86,303 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                 ),
             ],
           ),
-          body: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: selectedRegion != null
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide =
+                  !widget.isBrowseOnly && constraints.maxWidth >= 760;
+              final leftContent = selectedRegion != null
                   ? _buildRegionDetail(selectedRegion)
-                  : _buildRegionsList(),
-            ),
+                  : _buildRegionsList();
+
+              if (isWide) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 920),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: 3, child: leftContent),
+                        Container(
+                          width: 1,
+                          color: FitRexColors.border,
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: _buildAddedSidePanel(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: leftContent,
+                ),
+              );
+            },
           ),
+          bottomNavigationBar: (!widget.isBrowseOnly &&
+                  MediaQuery.of(context).size.width < 760)
+              ? _buildMobileBottomBar(context)
+              : null,
         );
       },
+    );
+  }
+
+  void _removeAddedExercise(int index) {
+    final ex = _addedExercises[index];
+    setState(() => _addedExercises.removeAt(index));
+    if (widget.onExerciseRemoved != null) {
+      widget.onExerciseRemoved!(ex);
+    } else if (widget.onExercisePicked == null) {
+      final idx = widget.store.exercises.lastIndexWhere((e) => e.name == ex.name);
+      if (idx != -1) widget.store.removeExercise(idx);
+    }
+  }
+
+  Widget _buildAddedSidePanel(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'EKLENEN HAREKETLER',
+                style: TextStyle(
+                  color: FitRexColors.gold,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: FitRexColors.gold.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  '${_addedExercises.length}',
+                  style: const TextStyle(
+                      color: FitRexColors.gold,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: _addedExercises.isEmpty
+                ? Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: FitRexColors.card,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: FitRexColors.border),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Soldan bölge ve hareket seçtikçe burada listelenir.',
+                        textAlign: TextAlign.center,
+                        style:
+                            TextStyle(color: FitRexColors.muted, fontSize: 13),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _addedExercises.length,
+                    itemBuilder: (_, idx) {
+                      final ex = _addedExercises[idx];
+                      final unit = ex.isTimeBased ? 'sn' : 'tkr';
+                      final first = ex.sets.first;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: FitRexColors.card,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: FitRexColors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(ex.name,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 13.5)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${ex.sets.length} set × ${first.reps} $unit',
+                                    style: const TextStyle(
+                                        color: FitRexColors.gold,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _removeAddedExercise(idx),
+                              icon: const Icon(Icons.close_rounded,
+                                  size: 17, color: Color(0xFFFF8E95)),
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Çıkar',
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.check_rounded, size: 19),
+              label: Text(
+                _addedExercises.isEmpty
+                    ? 'Geri Dön'
+                    : 'Seçimi Tamamla (${_addedExercises.length})',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800, fontSize: 14.5),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: FitRexColors.gold,
+                foregroundColor: const Color(0xFF111317),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileBottomBar(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      decoration: const BoxDecoration(
+        color: FitRexColors.card,
+        border: Border(top: BorderSide(color: FitRexColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _openAddedSummarySheet(context),
+                icon: const Icon(Icons.format_list_bulleted_rounded, size: 18),
+                label: Text('Eklenen (${_addedExercises.length})',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 13.5)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: FitRexColors.gold,
+                  side: const BorderSide(color: FitRexColors.border),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: Text(
+                  _addedExercises.isEmpty
+                      ? 'Geri Dön'
+                      : 'Tamamla (${_addedExercises.length})',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: FitRexColors.gold,
+                  foregroundColor: const Color(0xFF111317),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openAddedSummarySheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Eklenen Hareketler (${_addedExercises.length})',
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              if (_addedExercises.isEmpty)
+                const Text('Henüz hareket eklenmedi.',
+                    style: TextStyle(color: FitRexColors.muted))
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 300),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: _addedExercises.length,
+                    itemBuilder: (_, idx) {
+                      final ex = _addedExercises[idx];
+                      final unit = ex.isTimeBased ? 'sn' : 'tkr';
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(ex.name,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        subtitle: Text(
+                            '${ex.sets.length} set × ${ex.sets.first.reps} $unit',
+                            style: const TextStyle(
+                                color: FitRexColors.gold, fontSize: 12)),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.close_rounded,
+                              color: Color(0xFFFF8E95)),
+                          onPressed: () {
+                            _removeAddedExercise(idx);
+                            setModalState(() {});
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -261,12 +545,6 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                                   style: const TextStyle(
                                       fontSize: 15, fontWeight: FontWeight.w700)),
                             ),
-                            if (_addedNames.contains(ex.name))
-                              const Padding(
-                                padding: EdgeInsets.only(left: 6),
-                                child: Icon(Icons.check_circle_rounded,
-                                    color: FitRexColors.green, size: 17),
-                              ),
                             if (ex.isCustom)
                               Container(
                                 margin: const EdgeInsets.only(left: 6),
@@ -429,21 +707,22 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                       return;
                     }
 
-                  if (widget.onExercisePicked != null) {
-                    widget.onExercisePicked!(WorkoutExercise(
-                      name: ex.name,
-                      region: region.name,
-                      meta: '${region.name} · ${ex.equipment}',
-                      isTimeBased: ex.isTimeBased,
-                      sets: List.generate(
-                        sets,
-                        (_) => WorkoutSet(
-                          prev: '${kg == kg.roundToDouble() ? kg.toInt() : kg} kg × $reps ${ex.isTimeBased ? 'sn' : 'tkr'}',
-                          kg: kg,
-                          reps: reps,
-                        ),
+                  final pickedEx = WorkoutExercise(
+                    name: ex.name,
+                    region: region.name,
+                    meta: '${region.name} · ${ex.equipment}',
+                    isTimeBased: ex.isTimeBased,
+                    sets: List.generate(
+                      sets,
+                      (_) => WorkoutSet(
+                        prev: '${kg == kg.roundToDouble() ? kg.toInt() : kg} kg × $reps ${ex.isTimeBased ? 'sn' : 'tkr'}',
+                        kg: kg,
+                        reps: reps,
                       ),
-                    ));
+                    ),
+                  );
+                  if (widget.onExercisePicked != null) {
+                    widget.onExercisePicked!(pickedEx);
                   } else {
                     widget.store.addExercise(
                       name: ex.name,
@@ -455,7 +734,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                       isTimeBased: ex.isTimeBased,
                     );
                   }
-                  setState(() => _addedNames.add(ex.name));
+                  setState(() => _addedExercises.add(pickedEx));
                   Navigator.pop(ctx);
                 },
                 style: ElevatedButton.styleFrom(

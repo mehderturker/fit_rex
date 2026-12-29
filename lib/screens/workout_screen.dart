@@ -745,6 +745,9 @@ class WorkoutScreen extends StatelessWidget {
                           onExercisePicked: (ex) {
                             setModalState(() => edited.add(ex));
                           },
+                          onExerciseRemoved: (ex) {
+                            setModalState(() => edited.remove(ex));
+                          },
                         ),
                       ),
                     );
@@ -1051,6 +1054,9 @@ class WorkoutScreen extends StatelessWidget {
                           store: store,
                           onExercisePicked: (ex) {
                             setModalState(() => picked.add(ex));
+                          },
+                          onExerciseRemoved: (ex) {
+                            setModalState(() => picked.remove(ex));
                           },
                         ),
                       ),
