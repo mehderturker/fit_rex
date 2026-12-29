@@ -6,9 +6,6 @@ workflows:
     integrations:
       app_store_connect: codemagic_asc
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.mehderturker.fitrex
       flutter: stable
       xcode: latest
       cocoapods: default
@@ -23,8 +20,13 @@ workflows:
           include: true
           source: true
     scripts:
-      - name: Set up code signing settings on Xcode project
+      - name: Initialize keychain and fetch/create signing files
         script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "com.mehderturker.fitrex" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
           xcode-project use-profiles
       - name: Get Flutter packages
         script: |
