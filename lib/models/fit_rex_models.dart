@@ -136,6 +136,38 @@ class MealEntry {
       );
 }
 
+class CalorieHistoryDay {
+  final String dateKey;
+  final int kcalGoal;
+  final List<MealEntry> meals;
+
+  const CalorieHistoryDay({
+    required this.dateKey,
+    required this.kcalGoal,
+    required this.meals,
+  });
+
+  int get totalKcal => meals.fold(0, (s, m) => s + m.kcal);
+  int get totalProtein => meals.fold(0, (s, m) => s + m.protein);
+  int get totalCarbs => meals.fold(0, (s, m) => s + m.carbs);
+  int get totalFat => meals.fold(0, (s, m) => s + m.fat);
+
+  Map<String, dynamic> toJson() => {
+        'dateKey': dateKey,
+        'kcalGoal': kcalGoal,
+        'meals': meals.map((m) => m.toJson()).toList(),
+      };
+
+  factory CalorieHistoryDay.fromJson(Map<String, dynamic> json) =>
+      CalorieHistoryDay(
+        dateKey: json['dateKey'] as String? ?? '',
+        kcalGoal: (json['kcalGoal'] as num?)?.toInt() ?? 2400,
+        meals: ((json['meals'] as List?) ?? [])
+            .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+}
+
 class HistoryItem {
   final String name;
   final String detail;

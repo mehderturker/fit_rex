@@ -58,6 +58,7 @@ class FitRexStore extends ChangeNotifier {
   List<RegionExercise> customRegionExercises = [];
   Map<String, double> acknowledgedWeightThresholds = {};
   List<MealEntry> meals = [];
+  List<CalorieHistoryDay> calorieHistory = [];
   List<WorkoutHistoryDay> historyList = [];
 
   int restSecondsLeft = 0;
@@ -168,7 +169,39 @@ class FitRexStore extends ChangeNotifier {
     final d1 = today.subtract(const Duration(days: 1));
     final d2 = today.subtract(const Duration(days: 2));
     final d3 = today.subtract(const Duration(days: 3));
+    final d5 = today.subtract(const Duration(days: 5));
     final d6 = today.subtract(const Duration(days: 6));
+
+    calorieHistory = [
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d1),
+        kcalGoal: 2400,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Yumurta, peynir ve tam buğday ekmek', kcal: 520, protein: 32, carbs: 42, fat: 22),
+          MealEntry(name: 'Öğle · Izgara tavuk göğsü ve pirinç pilavı', kcal: 780, protein: 58, carbs: 94, fat: 14),
+          MealEntry(name: 'Ara Öğün · Protein shake ve badem', kcal: 310, protein: 30, carbs: 12, fat: 16),
+          MealEntry(name: 'Akşam · Köfte, yoğurt ve mevsim salata', kcal: 640, protein: 46, carbs: 38, fat: 28),
+        ],
+      ),
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d2),
+        kcalGoal: 2750,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Yulaf ezmesi ve fıstık ezmesi', kcal: 590, protein: 26, carbs: 74, fat: 20),
+          MealEntry(name: 'Öğle · Et sote, bulgur pilavı ve ayran', kcal: 840, protein: 54, carbs: 88, fat: 26),
+          MealEntry(name: 'Akşam · Ton balıklı makarna ve salata', kcal: 690, protein: 48, carbs: 84, fat: 16),
+        ],
+      ),
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d5),
+        kcalGoal: 2400,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Menemen ve 2 dilim ekşi maya', kcal: 480, protein: 24, carbs: 44, fat: 22),
+          MealEntry(name: 'Öğle · Tavuk şiş, lavaş ve köz biber', kcal: 710, protein: 52, carbs: 70, fat: 20),
+          MealEntry(name: 'Akşam · Mercimek çorbası ve ızgara levrek', kcal: 610, protein: 46, carbs: 48, fat: 22),
+        ],
+      ),
+    ];
 
     historyList = [
       WorkoutHistoryDay(
@@ -325,6 +358,12 @@ class FitRexStore extends ChangeNotifier {
             .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
+      if (data['calorieHistory'] is List) {
+        calorieHistory = (data['calorieHistory'] as List)
+            .map((e) => CalorieHistoryDay.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+        calorieHistory.sort((a, b) => b.dateKey.compareTo(a.dateKey));
+      }
       if (data['historyList'] is List) {
         historyList = (data['historyList'] as List)
             .map((e) => WorkoutHistoryDay.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -333,6 +372,15 @@ class FitRexStore extends ChangeNotifier {
 
       // Reset daily calories/workout boost automatically when a new calendar day starts
       if (mealsDateKey != todayKey) {
+        if (mealsDateKey.isNotEmpty && meals.isNotEmpty) {
+          _upsertCalorieHistory(
+            CalorieHistoryDay(
+              dateKey: mealsDateKey,
+              kcalGoal: kcalGoal,
+              meals: List<MealEntry>.from(meals),
+            ),
+          );
+        }
         mealsDateKey = todayKey;
         meals = [];
         kcalGoal = 2400;
@@ -363,6 +411,7 @@ class FitRexStore extends ChangeNotifier {
         'customRegionExercises': customRegionExercises.map((e) => e.toJson()).toList(),
         'acknowledgedWeightThresholds': acknowledgedWeightThresholds,
         'meals': meals.map((e) => e.toJson()).toList(),
+        'calorieHistory': calorieHistory.map((d) => d.toJson()).toList(),
         'historyList': historyList.map((v) => v.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(payload));
@@ -798,6 +847,32 @@ class FitRexStore extends ChangeNotifier {
 
   void addMeal(MealEntry meal) {
     meals.add(meal);
+    _save();
+    notifyListeners();
+  }
+
+  void removeMealAt(int index) {
+    if (index < 0 || index >= meals.length) return;
+    meals.removeAt(index);
+    _save();
+    notifyListeners();
+  }
+
+  void _upsertCalorieHistory(CalorieHistoryDay entry) {
+    calorieHistory.removeWhere((d) => d.dateKey == entry.dateKey);
+    calorieHistory.add(entry);
+    calorieHistory.sort((a, b) => b.dateKey.compareTo(a.dateKey));
+  }
+
+  void archiveMealsForDate(String dateKey, List<MealEntry> dayMeals, {int? goal}) {
+    if (dateKey.isEmpty || dayMeals.isEmpty) return;
+    _upsertCalorieHistory(
+      CalorieHistoryDay(
+        dateKey: dateKey,
+        kcalGoal: goal ?? kcalGoal,
+        meals: List<MealEntry>.from(dayMeals),
+      ),
+    );
     _save();
     notifyListeners();
   }
