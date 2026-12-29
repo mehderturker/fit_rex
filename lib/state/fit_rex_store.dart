@@ -757,16 +757,18 @@ class FitRexStore extends ChangeNotifier {
     required int reps,
     required double kg,
     bool isTimeBased = false,
+    List<WorkoutSet>? customSets,
   }) {
     final unit = isTimeBased ? 'sn' : 'tkr';
-    final sets = List.generate(
-      setCount.clamp(1, 12),
-      (_) => WorkoutSet(
-        prev: 'New (${_fmtKg(kg)} kg × $reps $unit)',
-        kg: kg,
-        reps: reps,
-      ),
-    );
+    final sets = customSets ??
+        List.generate(
+          setCount.clamp(1, 12),
+          (_) => WorkoutSet(
+            prev: 'New (${_fmtKg(kg)} kg × $reps $unit)',
+            kg: kg,
+            reps: reps,
+          ),
+        );
     exercises.add(WorkoutExercise(
       name: name,
       region: region,
