@@ -45,9 +45,18 @@ class CaloriesScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _CalorieHistoryPillButton(
-              count: store.calorieHistory.length,
-              onTap: () => showCalorieHistorySheet(context, store),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _CalorieHistoryPillButton(
+                  count: store.calorieHistory.length,
+                  onTap: () => showCalorieHistorySheet(context, store),
+                ),
+                const SizedBox(height: 6),
+                _EditGoalsPillButton(
+                  onTap: () => _openEditGoalsSheet(context),
+                ),
+              ],
             ),
           ],
         ),
@@ -80,12 +89,31 @@ class CaloriesScreen extends StatelessWidget {
                               style: TextStyle(
                                   color: FitRexColors.muted, fontSize: 12)),
                           const SizedBox(height: 2),
-                          Text(
-                            'Hedef: ${store.kcalGoal} kcal',
-                            style: const TextStyle(
-                              color: FitRexColors.gold,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () => _openEditGoalsSheet(context),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Hedef: ${store.kcalGoal} kcal',
+                                      style: const TextStyle(
+                                        color: FitRexColors.gold,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 3),
+                                    const Icon(Icons.edit_rounded,
+                                        size: 11, color: FitRexColors.gold),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -187,6 +215,187 @@ class CaloriesScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openEditGoalsSheet(BuildContext context) {
+    final kcalCtrl = TextEditingController(text: '${store.baseKcalGoal}');
+    final pCtrl = TextEditingController(text: '${store.basePGoal}');
+    final cCtrl = TextEditingController(text: '${store.baseCGoal}');
+    final fCtrl = TextEditingController(text: '${store.baseFGoal}');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final p = int.tryParse(pCtrl.text.trim()) ?? 0;
+          final c = int.tryParse(cCtrl.text.trim()) ?? 0;
+          final f = int.tryParse(fCtrl.text.trim()) ?? 0;
+          final macroKcal = p * 4 + c * 4 + f * 9;
+
+          void applyPreset(int kcal, int pr, int ca, int fa) {
+            setSheetState(() {
+              kcalCtrl.text = '$kcal';
+              pCtrl.text = '$pr';
+              cCtrl.text = '$ca';
+              fCtrl.text = '$fa';
+            });
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+                18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Günlük Kalori & Makro Hedefleri',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Kendi hedefinize göre günlük kalori ve makro sınırlarını düzenleyin.',
+                    style: TextStyle(color: FitRexColors.muted, fontSize: 12.5),
+                  ),
+                  if (store.workoutFinishedToday) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: FitRexColors.gold.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: FitRexColors.gold.withValues(alpha: 0.4)),
+                      ),
+                      child: const Text(
+                        '⚡ Bugünkü antrenman bonusu (+350 kcal, +20g Protein) temel hedefinize eklenir.',
+                        style: TextStyle(
+                          color: FitRexColors.gold,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _GoalPresetChip(
+                        label: 'Definasyon (1900)',
+                        onTap: () => applyPreset(1900, 155, 185, 60),
+                      ),
+                      _GoalPresetChip(
+                        label: 'Denge (2400)',
+                        onTap: () => applyPreset(2400, 160, 260, 80),
+                      ),
+                      _GoalPresetChip(
+                        label: 'Hacim (2900)',
+                        onTap: () => applyPreset(2900, 180, 355, 85),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: kcalCtrl,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setSheetState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Günlük Kalori Hedefi (kcal)',
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: pCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setSheetState(() {}),
+                          decoration:
+                              const InputDecoration(labelText: 'Protein (g)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: cCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setSheetState(() {}),
+                          decoration:
+                              const InputDecoration(labelText: 'Karb (g)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: fCtrl,
+                          keyboardType: TextInputType.number,
+                          onChanged: (_) => setSheetState(() {}),
+                          decoration:
+                              const InputDecoration(labelText: 'Yağ (g)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Makrolardan hesaplanan enerji: $macroKcal kcal',
+                    style: const TextStyle(
+                        color: FitRexColors.muted, fontSize: 12),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final kcalVal = int.tryParse(kcalCtrl.text.trim()) ??
+                            (macroKcal > 0 ? macroKcal : store.baseKcalGoal);
+                        final pVal =
+                            int.tryParse(pCtrl.text.trim()) ?? store.basePGoal;
+                        final cVal =
+                            int.tryParse(cCtrl.text.trim()) ?? store.baseCGoal;
+                        final fVal =
+                            int.tryParse(fCtrl.text.trim()) ?? store.baseFGoal;
+
+                        store.updateNutritionGoals(
+                          kcal: kcalVal,
+                          protein: pVal,
+                          carbs: cVal,
+                          fat: fVal,
+                        );
+                        Navigator.pop(ctx);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: FitRexColors.gold,
+                        foregroundColor: const Color(0xFF111317),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: const Text(
+                        'Hedefleri Kaydet',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -439,6 +648,77 @@ class _CalorieRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CalorieRingPainter oldDelegate) =>
       oldDelegate.ratio != ratio;
+}
+
+class _EditGoalsPillButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _EditGoalsPillButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: FitRexColors.cardAlt,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: FitRexColors.border),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.tune_rounded, size: 14, color: FitRexColors.gold),
+              SizedBox(width: 5),
+              Text(
+                'Hedefler',
+                style: TextStyle(
+                  color: FitRexColors.text,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoalPresetChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _GoalPresetChip({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: FitRexColors.cardAlt,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: FitRexColors.border),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: FitRexColors.gold,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _CalorieHistoryPillButton extends StatelessWidget {
