@@ -37,6 +37,10 @@ class WeekDayStatus {
 class FitRexStore extends ChangeNotifier {
   static const _storageKey = 'fit_rex_local_state_v3';
 
+  int baseKcalGoal = 2400;
+  int basePGoal = 160;
+  int baseCGoal = 260;
+  int baseFGoal = 80;
   int kcalGoal = 2400;
   int pGoal = 160;
   int cGoal = 260;
@@ -73,6 +77,10 @@ class FitRexStore extends ChangeNotifier {
     final today = DateUtilsTr.dateOnly(now);
     final todayKey = DateUtilsTr.toKey(today);
 
+    baseKcalGoal = 2400;
+    basePGoal = 160;
+    baseCGoal = 260;
+    baseFGoal = 80;
     kcalGoal = 2400;
     pGoal = 160;
     cGoal = 260;
@@ -325,6 +333,12 @@ class FitRexStore extends ChangeNotifier {
       cGoal = (data['cGoal'] as num?)?.toInt() ?? 260;
       fGoal = (data['fGoal'] as num?)?.toInt() ?? 80;
       workoutFinishedToday = data['workoutFinishedToday'] as bool? ?? false;
+      baseKcalGoal = (data['baseKcalGoal'] as num?)?.toInt() ??
+          (kcalGoal - (workoutFinishedToday ? 350 : 0));
+      basePGoal = (data['basePGoal'] as num?)?.toInt() ??
+          (pGoal - (workoutFinishedToday ? 20 : 0));
+      baseCGoal = (data['baseCGoal'] as num?)?.toInt() ?? cGoal;
+      baseFGoal = (data['baseFGoal'] as num?)?.toInt() ?? fGoal;
       mealsDateKey = data['mealsDateKey'] as String? ?? todayKey;
       selectedHistoryDate = today;
       focusedHistoryMonth = DateTime(today.year, today.month, 1);
@@ -383,8 +397,10 @@ class FitRexStore extends ChangeNotifier {
         }
         mealsDateKey = todayKey;
         meals = [];
-        kcalGoal = 2400;
-        pGoal = 160;
+        kcalGoal = baseKcalGoal;
+        pGoal = basePGoal;
+        cGoal = baseCGoal;
+        fGoal = baseFGoal;
         workoutFinishedToday = false;
         _save();
       }
@@ -396,6 +412,10 @@ class FitRexStore extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final payload = {
+        'baseKcalGoal': baseKcalGoal,
+        'basePGoal': basePGoal,
+        'baseCGoal': baseCGoal,
+        'baseFGoal': baseFGoal,
         'kcalGoal': kcalGoal,
         'pGoal': pGoal,
         'cGoal': cGoal,
@@ -847,6 +867,24 @@ class FitRexStore extends ChangeNotifier {
 
   void addMeal(MealEntry meal) {
     meals.add(meal);
+    _save();
+    notifyListeners();
+  }
+
+  void updateNutritionGoals({
+    required int kcal,
+    required int protein,
+    required int carbs,
+    required int fat,
+  }) {
+    baseKcalGoal = kcal.clamp(800, 10000);
+    basePGoal = protein.clamp(10, 500);
+    baseCGoal = carbs.clamp(10, 1000);
+    baseFGoal = fat.clamp(10, 400);
+    kcalGoal = baseKcalGoal + (workoutFinishedToday ? 350 : 0);
+    pGoal = basePGoal + (workoutFinishedToday ? 20 : 0);
+    cGoal = baseCGoal;
+    fGoal = baseFGoal;
     _save();
     notifyListeners();
   }

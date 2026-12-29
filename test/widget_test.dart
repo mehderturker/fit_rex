@@ -10,6 +10,7 @@ void main() {
     await tester.pumpWidget(const FitRexApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('ANA SAYFA'), findsOneWidget);
     expect(find.text('Merhaba, Türker'), findsOneWidget);
     expect(find.text('Ana Sayfa'), findsOneWidget);
     expect(find.text('Antrenman'), findsOneWidget);
@@ -131,5 +132,44 @@ void main() {
 
     expect(find.text('Günler'), findsOneWidget);
     expect(find.textContaining('Kahvaltı'), findsOneWidget);
+  });
+
+  test('Custom nutrition goals update base and active targets', () {
+    final store = FitRexStore();
+    store.updateNutritionGoals(kcal: 1950, protein: 150, carbs: 190, fat: 65);
+    expect(store.baseKcalGoal, 1950);
+    expect(store.kcalGoal, 1950);
+    expect(store.pGoal, 150);
+    expect(store.cGoal, 190);
+    expect(store.fGoal, 65);
+
+    // Finishing a workout adds the daily effort bonus on top of custom base
+    store.startNewWorkout('Test');
+    store.finishWorkout();
+    expect(store.kcalGoal, 2300);
+    expect(store.pGoal, 170);
+    expect(store.baseKcalGoal, 1950);
+  });
+
+  testWidgets('CaloriesScreen Hedefler sheet updates daily goal',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kalori'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hedefler'), findsOneWidget);
+    await tester.tap(find.text('Hedefler'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Günlük Kalori & Makro Hedefleri'), findsOneWidget);
+    await tester.tap(find.text('Definasyon (1900)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hedefleri Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hedef: 1900 kcal'), findsOneWidget);
   });
 }

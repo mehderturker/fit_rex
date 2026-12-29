@@ -29,6 +29,16 @@ class HomeScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         const Text(
+          'ANA SAYFA',
+          style: TextStyle(
+            color: FitRexColors.gold,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+          ),
+        ),
+        const SizedBox(height: 2),
+        const Text(
           'Merhaba, Türker',
           style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
         ),
