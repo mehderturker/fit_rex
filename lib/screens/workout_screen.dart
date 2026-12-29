@@ -161,33 +161,56 @@ class WorkoutScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Material(
-                              color: const Color(0xFF4C171C),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                side: const BorderSide(color: Color(0xFF992E38)),
-                              ),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(10),
-                                onTap: () => _confirmDeleteSaved(context, sw),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert_rounded,
+                                  color: FitRexColors.muted),
+                              color: FitRexColors.cardAlt,
+                              onSelected: (val) {
+                                if (val == 'edit') {
+                                  _openEditSavedWorkoutSheet(context, sw);
+                                } else if (val == 'rename') {
+                                  _openRenameSavedWorkoutDialog(context, sw);
+                                } else if (val == 'delete') {
+                                  _confirmDeleteSaved(context, sw);
+                                }
+                              },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(
+                                  value: 'edit',
                                   child: Row(
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.delete_outline_rounded,
-                                          size: 15, color: Color(0xFFFF8E95)),
-                                      SizedBox(width: 4),
-                                      Text('Sil',
-                                          style: TextStyle(
-                                              color: Color(0xFFFF8E95),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800)),
+                                      Icon(Icons.edit_outlined,
+                                          color: FitRexColors.gold, size: 19),
+                                      SizedBox(width: 8),
+                                      Text('Düzenle & Hareket Ekle'),
                                     ],
                                   ),
                                 ),
-                              ),
+                                PopupMenuItem(
+                                  value: 'rename',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.drive_file_rename_outline_rounded,
+                                          color: FitRexColors.gold, size: 19),
+                                      SizedBox(width: 8),
+                                      Text('Yeniden Adlandır'),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.delete_outline_rounded,
+                                          color: Color(0xFFFF8E95), size: 19),
+                                      SizedBox(width: 8),
+                                      Text('Sil',
+                                          style: TextStyle(
+                                              color: Color(0xFFFF8E95))),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -577,6 +600,196 @@ class WorkoutScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openRenameSavedWorkoutDialog(BuildContext context, SavedWorkout sw) {
+    final nameCtrl = TextEditingController(text: sw.name);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: FitRexColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: FitRexColors.border),
+        ),
+        title: const Text('Yeniden Adlandır',
+            style: TextStyle(fontWeight: FontWeight.w800)),
+        content: TextField(
+          controller: nameCtrl,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Program Adı'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal',
+                style: TextStyle(color: FitRexColors.muted)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final next = nameCtrl.text.trim();
+              if (next.isNotEmpty) {
+                store.updateSavedWorkout(sw.id, next, sw.exercises);
+              }
+              Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: FitRexColors.gold,
+              foregroundColor: const Color(0xFF111317),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Kaydet',
+                style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openEditSavedWorkoutSheet(BuildContext context, SavedWorkout sw) {
+    final nameCtrl = TextEditingController(text: sw.name);
+    final List<WorkoutExercise> edited =
+        sw.exercises.map((e) => e.copyReset()).toList();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          maxChildSize: 0.9,
+          minChildSize: 0.45,
+          builder: (ctx, scrollCtrl) => Padding(
+            padding: EdgeInsets.fromLTRB(
+                18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('PROGRAMI DÜZENLE',
+                        style: TextStyle(
+                            color: FitRexColors.gold,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2)),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('İptal',
+                          style: TextStyle(color: FitRexColors.muted)),
+                    ),
+                  ],
+                ),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Program Adı *'),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollCtrl,
+                    itemCount: edited.length,
+                    itemBuilder: (_, ei) {
+                      final ex = edited[ei];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: SwipeToRevealDelete(
+                          borderRadius: 12,
+                          onDelete: () =>
+                              setModalState(() => edited.removeAt(ei)),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: FitRexColors.cardAlt,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: FitRexColors.border),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(ex.name,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14)),
+                                ),
+                                Text('${ex.sets.length} set',
+                                    style: const TextStyle(
+                                        color: FitRexColors.gold,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RegionsPickerPage(
+                          store: store,
+                          onExercisePicked: (ex) {
+                            setModalState(() => edited.add(ex));
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Bölgelerden Hareket Ekle'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FitRexColors.gold,
+                    side: const BorderSide(color: FitRexColors.border),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: edited.isEmpty
+                        ? null
+                        : () {
+                            store.updateSavedWorkout(
+                                sw.id, nameCtrl.text, edited);
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: FitRexColors.green,
+                                content: Text('Program güncellendi!'),
+                              ),
+                            );
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: FitRexColors.gold,
+                      foregroundColor: const Color(0xFF111317),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('Değişiklikleri Kaydet ✓',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
