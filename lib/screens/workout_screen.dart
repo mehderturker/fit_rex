@@ -110,8 +110,12 @@ class WorkoutScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Kaydedilen Antrenmanlar',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const Expanded(
+              child: Text('Kaydedilen Antrenmanlar',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: 8),
             Text('${store.savedWorkouts.length} program',
                 style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
           ],
@@ -168,8 +172,6 @@ class WorkoutScreen extends StatelessWidget {
                               onSelected: (val) {
                                 if (val == 'edit') {
                                   _openEditSavedWorkoutSheet(context, sw);
-                                } else if (val == 'rename') {
-                                  _openRenameSavedWorkoutDialog(context, sw);
                                 } else if (val == 'delete') {
                                   _confirmDeleteSaved(context, sw);
                                 }
@@ -182,18 +184,12 @@ class WorkoutScreen extends StatelessWidget {
                                       Icon(Icons.edit_outlined,
                                           color: FitRexColors.gold, size: 19),
                                       SizedBox(width: 8),
-                                      Text('Düzenle & Hareket Ekle'),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'rename',
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.drive_file_rename_outline_rounded,
-                                          color: FitRexColors.gold, size: 19),
-                                      SizedBox(width: 8),
-                                      Text('Yeniden Adlandır'),
+                                      Flexible(
+                                        child: Text(
+                                          'Düzenle & Hareket Ekle',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -603,51 +599,6 @@ class WorkoutScreen extends StatelessWidget {
     );
   }
 
-  void _openRenameSavedWorkoutDialog(BuildContext context, SavedWorkout sw) {
-    final nameCtrl = TextEditingController(text: sw.name);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: FitRexColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: FitRexColors.border),
-        ),
-        title: const Text('Yeniden Adlandır',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-        content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Program Adı'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('İptal',
-                style: TextStyle(color: FitRexColors.muted)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final next = nameCtrl.text.trim();
-              if (next.isNotEmpty) {
-                store.updateSavedWorkout(sw.id, next, sw.exercises);
-              }
-              Navigator.pop(ctx);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: FitRexColors.gold,
-              foregroundColor: const Color(0xFF111317),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('Kaydet',
-                style: TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _openEditSavedWorkoutSheet(BuildContext context, SavedWorkout sw) {
     final nameCtrl = TextEditingController(text: sw.name);
     final List<WorkoutExercise> edited =
@@ -713,19 +664,179 @@ class WorkoutScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: FitRexColors.border),
                             ),
-                            child: Row(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Text(ex.name,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 14)),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(ex.name,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 14)),
+                                          const SizedBox(height: 2),
+                                          Text('${ex.sets.length} set',
+                                              style: const TextStyle(
+                                                  color: FitRexColors.gold,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700)),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Hareketi Sil',
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => setModalState(
+                                          () => edited.removeAt(ei)),
+                                      icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 18,
+                                          color: Color(0xFFFF8E95)),
+                                    ),
+                                  ],
                                 ),
-                                Text('${ex.sets.length} set',
-                                    style: const TextStyle(
+                                const SizedBox(height: 8),
+                                ...List.generate(ex.sets.length, (si) {
+                                  final s = ex.sets[si];
+                                  final kgStr = s.kg == s.kg.roundToDouble()
+                                      ? s.kg.toInt().toString()
+                                      : s.kg.toString();
+                                  final unitLabel =
+                                      ex.isTimeBased ? 'sn' : 'tekrar';
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 46,
+                                          child: Text(
+                                            '${si + 1}. Set',
+                                            style: const TextStyle(
+                                              color: FitRexColors.muted,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'edit_${ei}_${si}_kg_${ex.sets.length}'),
+                                            initialValue: kgStr,
+                                            keyboardType: const TextInputType
+                                                .numberWithOptions(
+                                                decimal: true),
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                fontFamily: 'monospace'),
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding:
+                                                  EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 8),
+                                              suffixText: 'kg',
+                                              suffixStyle: TextStyle(
+                                                  color: FitRexColors.muted,
+                                                  fontSize: 11.5),
+                                            ),
+                                            onChanged: (v) {
+                                              final parsed = double.tryParse(
+                                                  v.replaceAll(',', '.'));
+                                              if (parsed != null &&
+                                                  parsed >= 0) {
+                                                s.kg = parsed;
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'edit_${ei}_${si}_reps_${ex.sets.length}'),
+                                            initialValue: '${s.reps}',
+                                            keyboardType: TextInputType.number,
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                fontFamily: 'monospace'),
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 8),
+                                              suffixText: unitLabel,
+                                              suffixStyle: const TextStyle(
+                                                  color: FitRexColors.muted,
+                                                  fontSize: 11.5),
+                                            ),
+                                            onChanged: (v) {
+                                              final parsed = int.tryParse(v);
+                                              if (parsed != null &&
+                                                  parsed > 0) {
+                                                s.reps = parsed;
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        if (ex.sets.length > 1)
+                                          IconButton(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(
+                                                minWidth: 28, minHeight: 28),
+                                            onPressed: () => setModalState(
+                                                () => ex.sets.removeAt(si)),
+                                            icon: const Icon(
+                                                Icons.close_rounded,
+                                                size: 16,
+                                                color: FitRexColors.muted),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton.icon(
+                                    onPressed: () {
+                                      setModalState(() {
+                                        final last = ex.sets.isNotEmpty
+                                            ? ex.sets.last
+                                            : WorkoutSet(
+                                                prev: '-', kg: 20, reps: 10);
+                                        ex.sets.add(WorkoutSet(
+                                          prev: last.prev,
+                                          kg: last.kg,
+                                          reps: last.reps,
+                                        ));
+                                      });
+                                    },
+                                    icon: const Icon(Icons.add_rounded,
+                                        size: 16, color: FitRexColors.gold),
+                                    label: const Text(
+                                      'Set Ekle',
+                                      style: TextStyle(
                                         color: FitRexColors.gold,
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w700)),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
