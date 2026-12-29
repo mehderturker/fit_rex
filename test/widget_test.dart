@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
 import 'package:fit_rex/models/fit_rex_models.dart';
+import 'package:fit_rex/screens/calories_screen.dart';
 import 'package:fit_rex/state/fit_rex_store.dart';
+import 'package:fit_rex/theme/app_theme.dart';
 import 'package:fit_rex/utils/date_utils_tr.dart';
 import 'package:fit_rex/utils/workout_validators.dart';
 
@@ -143,12 +145,20 @@ void main() {
     expect(store.cGoal, 190);
     expect(store.fGoal, 65);
 
-    // Finishing a workout adds the daily effort bonus on top of custom base
+    // Finishing a workout does NOT add any effort bonus
     store.startNewWorkout('Test');
     store.finishWorkout();
-    expect(store.kcalGoal, 2300);
-    expect(store.pGoal, 170);
+    expect(store.kcalGoal, 1950);
+    expect(store.pGoal, 150);
     expect(store.baseKcalGoal, 1950);
+  });
+
+  test('calorieProgressColor transitions green -> gold (last 400) -> red (over)', () {
+    expect(calorieProgressColor(1800, 2400), FitRexColors.green);
+    expect(calorieProgressColor(1999, 2400), FitRexColors.green);
+    expect(calorieProgressColor(2000, 2400), FitRexColors.gold);
+    expect(calorieProgressColor(2400, 2400), FitRexColors.gold);
+    expect(calorieProgressColor(2401, 2400), FitRexColors.red);
   });
 
   testWidgets('CaloriesScreen Hedefler sheet updates daily goal',

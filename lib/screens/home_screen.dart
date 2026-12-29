@@ -24,6 +24,8 @@ class HomeScreen extends StatelessWidget {
     final kcal = store.totalKcal;
     final pct = (kcal / store.kcalGoal).clamp(0.0, 1.0);
     final rem = (store.kcalGoal - kcal).clamp(0, 99999);
+    final over = (kcal - store.kcalGoal).clamp(0, 99999);
+    final calorieColor = calorieProgressColor(kcal, store.kcalGoal);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -131,11 +133,9 @@ class HomeScreen extends StatelessWidget {
                             style: TextStyle(color: FitRexColors.muted, fontSize: 13)),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        store.workoutFinishedToday
-                            ? '⚡ Eforla Güncellendi'
-                            : '↗ Detay',
-                        style: const TextStyle(
+                      const Text(
+                        '↗ Detay',
+                        style: TextStyle(
                             color: FitRexColors.gold,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700),
@@ -170,7 +170,7 @@ class HomeScreen extends StatelessWidget {
                       value: pct,
                       minHeight: 8,
                       backgroundColor: FitRexColors.cardAlt,
-                      valueColor: const AlwaysStoppedAnimation(FitRexColors.gold),
+                      valueColor: AlwaysStoppedAnimation(calorieColor),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -179,11 +179,13 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text('Hedefin %${(pct * 100).round()}\'i',
                           style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
-                      Text('$rem kcal kaldı',
-                          style: const TextStyle(
-                              color: FitRexColors.gold,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        over > 0 ? '$over kcal aşıldı' : '$rem kcal kaldı',
+                        style: TextStyle(
+                            color: calorieColor,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
