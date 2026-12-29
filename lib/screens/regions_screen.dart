@@ -26,6 +26,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
   String? _selectedRegionId;
   String _query = '';
   bool _advancedMode = false;
+  final Set<String> _addedNames = {};
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +63,14 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
             ),
             actions: [
+              if (!widget.isBrowseOnly && _addedNames.isNotEmpty)
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('Bitti (${_addedNames.length})',
+                      style: const TextStyle(
+                          color: FitRexColors.green,
+                          fontWeight: FontWeight.w800)),
+                ),
               if (!widget.isBrowseOnly)
                 TextButton.icon(
                   onPressed: () => openCustomExerciseSheet(
@@ -252,6 +261,12 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                                   style: const TextStyle(
                                       fontSize: 15, fontWeight: FontWeight.w700)),
                             ),
+                            if (_addedNames.contains(ex.name))
+                              const Padding(
+                                padding: EdgeInsets.only(left: 6),
+                                child: Icon(Icons.check_circle_rounded,
+                                    color: FitRexColors.green, size: 17),
+                              ),
                             if (ex.isCustom)
                               Container(
                                 margin: const EdgeInsets.only(left: 6),
@@ -440,14 +455,8 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                       isTimeBased: ex.isTimeBased,
                     );
                   }
+                  setState(() => _addedNames.add(ex.name));
                   Navigator.pop(ctx);
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: FitRexColors.green,
-                      content: Text('${ex.name} ($sets set × $reps ${ex.isTimeBased ? 'sn' : 'tkr'}) eklendi!'),
-                    ),
-                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: FitRexColors.gold,
