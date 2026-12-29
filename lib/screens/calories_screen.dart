@@ -20,20 +20,37 @@ class CaloriesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        const Text(
-          'BESLENME GÜNLÜĞÜ',
-          style: TextStyle(
-            color: FitRexColors.gold,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'BESLENME GÜNLÜĞÜ',
+                    style: TextStyle(
+                      color: FitRexColors.gold,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  const Text('Kalori & Makro Takibi',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+                  Text(DateUtilsTr.formatDayMonthWeekday(DateTime.now()),
+                      style: const TextStyle(color: FitRexColors.muted, fontSize: 13)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            _CalorieHistoryPillButton(
+              count: store.calorieHistory.length,
+              onTap: () => showCalorieHistorySheet(context, store),
+            ),
+          ],
         ),
-        const SizedBox(height: 2),
-        const Text('Kalori & Makro Takibi',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-        Text(DateUtilsTr.formatDayMonthWeekday(DateTime.now()),
-            style: const TextStyle(color: FitRexColors.muted, fontSize: 13)),
         const SizedBox(height: 12),
 
         // Kalori Halkası
@@ -422,4 +439,345 @@ class _CalorieRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CalorieRingPainter oldDelegate) =>
       oldDelegate.ratio != ratio;
+}
+
+class _CalorieHistoryPillButton extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _CalorieHistoryPillButton({
+    required this.count,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: FitRexColors.cardAlt,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: FitRexColors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.history_rounded,
+                  size: 15, color: FitRexColors.gold),
+              const SizedBox(width: 5),
+              Text(
+                'Geçmiş ($count)',
+                style: const TextStyle(
+                  color: FitRexColors.text,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void showCalorieHistorySheet(BuildContext context, FitRexStore store) {
+  CalorieHistoryDay? selectedDay;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: FitRexColors.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setSheetState) {
+        final history = store.calorieHistory;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.78,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+              child: selectedDay == null
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Geçmiş Kalori Günlüğü',
+                              style: TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              '${history.length} gün',
+                              style: const TextStyle(
+                                  color: FitRexColors.muted, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'O gün yediklerinizi görmek için bir güne dokunun.',
+                          style: TextStyle(
+                              color: FitRexColors.muted, fontSize: 12.5),
+                        ),
+                        const SizedBox(height: 12),
+                        if (history.isEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: FitRexColors.cardAlt,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: FitRexColors.border),
+                            ),
+                            child: const Text(
+                              'Henüz geçmiş gün kaydı bulunmuyor. Gün bittiğinde öğünleriniz otomatik olarak buraya kaydedilir.',
+                              style: TextStyle(
+                                  color: FitRexColors.muted, fontSize: 13),
+                            ),
+                          )
+                        else
+                          Flexible(
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              itemCount: history.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (_, i) {
+                                final day = history[i];
+                                final dt = DateUtilsTr.tryParseKey(day.dateKey);
+                                final dateLabel = dt != null
+                                    ? DateUtilsTr.formatDayMonthWeekday(dt)
+                                    : day.dateKey;
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () =>
+                                      setSheetState(() => selectedDay = day),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: FitRexColors.cardAlt,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                          color: FitRexColors.border),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                dateLabel,
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${day.meals.length} öğün · ${day.totalProtein}g P · ${day.totalCarbs}g K · ${day.totalFat}g Y',
+                                                style: const TextStyle(
+                                                  color: FitRexColors.muted,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              '${day.totalKcal} kcal',
+                                              style: const TextStyle(
+                                                color: FitRexColors.gold,
+                                                fontFamily: 'monospace',
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 13.5,
+                                              ),
+                                            ),
+                                            Text(
+                                              'Hedef ${day.kcalGoal}',
+                                              style: const TextStyle(
+                                                color: FitRexColors.muted,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.chevron_right_rounded,
+                                          color: FitRexColors.muted,
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                      ],
+                    )
+                  : _CalorieDayDetailView(
+                      day: selectedDay!,
+                      onBack: () => setSheetState(() => selectedDay = null),
+                    ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _CalorieDayDetailView extends StatelessWidget {
+  final CalorieHistoryDay day;
+  final VoidCallback onBack;
+
+  const _CalorieDayDetailView({
+    required this.day,
+    required this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dt = DateUtilsTr.tryParseKey(day.dateKey);
+    final dateLabel =
+        dt != null ? DateUtilsTr.formatDayMonthWeekday(dt) : day.dateKey;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: onBack,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: FitRexColors.cardAlt,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: FitRexColors.border),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.arrow_back_rounded,
+                        size: 16, color: FitRexColors.gold),
+                    SizedBox(width: 4),
+                    Text('Günler',
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                dateLabel,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+            ),
+            Text(
+              '${day.totalKcal} / ${day.kcalGoal} kcal',
+              style: const TextStyle(
+                color: FitRexColors.gold,
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: FitRexColors.cardAlt,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: FitRexColors.border),
+          ),
+          child: Text(
+            'Protein: ${day.totalProtein}g  ·  Karb: ${day.totalCarbs}g  ·  Yağ: ${day.totalFat}g',
+            style: const TextStyle(
+              color: FitRexColors.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Flexible(
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: day.meals.length,
+            separatorBuilder: (_, _) => const Divider(
+              height: 1,
+              color: FitRexColors.border,
+            ),
+            itemBuilder: (_, i) {
+              final m = day.meals[i];
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.name,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            '${m.protein}g P · ${m.carbs}g K · ${m.fat}g Y',
+                            style: const TextStyle(
+                                color: FitRexColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '${m.kcal} kcal',
+                      style: const TextStyle(
+                        color: FitRexColors.gold,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
 }

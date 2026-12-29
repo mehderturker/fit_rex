@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
+import 'package:fit_rex/models/fit_rex_models.dart';
 import 'package:fit_rex/state/fit_rex_store.dart';
 import 'package:fit_rex/utils/date_utils_tr.dart';
 import 'package:fit_rex/utils/workout_validators.dart';
@@ -89,5 +90,46 @@ void main() {
     expect(todayWorkouts[0].title, contains('Akşam Pull'));
     expect(todayWorkouts[1].title, contains('Sabah Push'));
     expect(todayWorkouts[1].volume, '640 kg');
+  });
+
+  test('Calorie history archives days and computes totals', () {
+    final store = FitRexStore();
+    expect(store.calorieHistory.length, 3);
+
+    store.archiveMealsForDate(
+      '2026-12-24',
+      const [
+        MealEntry(name: 'Kahvaltı · Yumurta', kcal: 400, protein: 25, carbs: 20, fat: 24),
+        MealEntry(name: 'Akşam · Tavuk', kcal: 650, protein: 50, carbs: 60, fat: 20),
+      ],
+      goal: 2400,
+    );
+
+    final dec24 = store.calorieHistory.firstWhere((d) => d.dateKey == '2026-12-24');
+    expect(dec24.totalKcal, 1050);
+    expect(dec24.totalProtein, 75);
+    expect(dec24.totalCarbs, 80);
+    expect(dec24.totalFat, 44);
+    expect(dec24.meals.length, 2);
+  });
+
+  testWidgets('Calorie history sheet opens and drills into day meals',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    // HomeScreen shows compact Geçmiş (3) pill on calorie card
+    expect(find.text('Geçmiş (3)'), findsOneWidget);
+    await tester.tap(find.text('Geçmiş (3)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Geçmiş Kalori Günlüğü'), findsOneWidget);
+
+    // Tap the first seeded day to view its meals
+    await tester.tap(find.textContaining('öğün').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Günler'), findsOneWidget);
+    expect(find.textContaining('Kahvaltı'), findsOneWidget);
   });
 }

@@ -43,6 +43,16 @@ class DateUtilsTr {
     return '$y-$m-$d';
   }
 
+  static DateTime? tryParseKey(String key) {
+    final parts = key.split('-');
+    if (parts.length != 3) return null;
+    final y = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    final d = int.tryParse(parts[2]);
+    if (y == null || m == null || d == null) return null;
+    return DateTime(y, m, d);
+  }
+
   static String formatDayMonthWeekday(DateTime dt) {
     final m = months[dt.month - 1];
     final w = weekdays[dt.weekday - 1];
