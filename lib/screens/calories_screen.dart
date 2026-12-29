@@ -22,54 +22,41 @@ class CaloriesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'BESLENME GÜNLÜĞÜ',
-                    style: TextStyle(
-                      color: FitRexColors.gold,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  const Text('Kalori & Makro Takibi',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                  Text(DateUtilsTr.formatDayMonthWeekday(DateTime.now()),
-                      style: const TextStyle(color: FitRexColors.muted, fontSize: 13)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _CalorieHistoryPillButton(
-                  count: store.calorieHistory.length,
-                  onTap: () => showCalorieHistorySheet(context, store),
-                ),
-                const SizedBox(width: 6),
-                _EditGoalsPencilButton(
-                  onTap: () => _openEditGoalsSheet(context),
-                ),
-              ],
-            ),
-          ],
+        const Text(
+          'BESLENME GÜNLÜĞÜ',
+          style: TextStyle(
+            color: FitRexColors.gold,
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+          ),
         ),
+        const SizedBox(height: 2),
+        const Text('Kalori & Makro Takibi',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text(DateUtilsTr.formatDayMonthWeekday(DateTime.now()),
+            style: const TextStyle(color: FitRexColors.muted, fontSize: 13)),
         const SizedBox(height: 12),
 
         // Kalori Halkası
         Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
             child: Column(
               children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _CalorieHistoryPillButton(
+                      count: store.calorieHistory.length,
+                      onTap: () => showCalorieHistorySheet(context, store),
+                    ),
+                    _EditGoalsPencilButton(
+                      onTap: () => _openEditGoalsSheet(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 SizedBox(
                   width: 164,
                   height: 164,
