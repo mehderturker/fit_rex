@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
 import 'package:fit_rex/state/fit_rex_store.dart';
+import 'package:fit_rex/utils/date_utils_tr.dart';
 import 'package:fit_rex/utils/workout_validators.dart';
 
 void main() {
@@ -83,10 +84,10 @@ void main() {
     final vol2 = store.finishWorkout();
     expect(vol2, 600);
 
-    final day24 = store.workoutsForDay(24);
-    expect(day24.length, 2);
-    expect(day24[0].title, contains('Akşam Pull'));
-    expect(day24[1].title, contains('Sabah Push'));
-    expect(day24[1].volume, '640 kg');
+    final todayWorkouts = store.workoutsForDate(DateUtilsTr.dateOnly(DateTime.now()));
+    expect(todayWorkouts.length, 2);
+    expect(todayWorkouts[0].title, contains('Akşam Pull'));
+    expect(todayWorkouts[1].title, contains('Sabah Push'));
+    expect(todayWorkouts[1].volume, '640 kg');
   });
 }

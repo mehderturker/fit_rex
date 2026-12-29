@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
+import '../utils/date_utils_tr.dart';
 
 class HomeScreen extends StatelessWidget {
   final FitRexStore store;
@@ -16,7 +17,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final doneCount = store.weekDays.where((d) => d.done).length;
+    final now = DateTime.now();
+    final weekDays = store.currentWeekDays;
+    final doneCount = weekDays.where((d) => d.done).length;
     final kcal = store.totalKcal;
     final pct = (kcal / store.kcalGoal).clamp(0.0, 1.0);
     final rem = (store.kcalGoal - kcal).clamp(0, 99999);
@@ -49,19 +52,19 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
-                      child: Text('Bu Hafta (Aralık 2026)',
+                    Expanded(
+                      child: Text('Bu Hafta (${DateUtilsTr.formatMonthYear(now)})',
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                     ),
                     const SizedBox(width: 8),
-                    Text('$doneCount / 4 gün tamamlandı',
+                    Text('$doneCount / 7 gün tamamlandı',
                         style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
-                  children: store.weekDays.map((d) {
+                  children: weekDays.map((d) {
                     final bg = d.done
                         ? FitRexColors.green.withValues(alpha: 0.16)
                         : d.isToday
@@ -124,7 +127,7 @@ class HomeScreen extends StatelessWidget {
                       const Text('Günlük kalori',
                           style: TextStyle(color: FitRexColors.muted, fontSize: 13)),
                       Text(
-                        store.workoutFinished ? '⚡ Eforla Güncellendi' : '↗ Detay',
+                        store.workoutFinishedToday ? '⚡ Eforla Güncellendi' : '↗ Detay',
                         style: const TextStyle(
                             color: FitRexColors.gold,
                             fontSize: 12.5,
@@ -190,10 +193,10 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
+                    const Expanded(
                       child: Text('BUGÜNÜN ANTRENMANI',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -202,9 +205,9 @@ class HomeScreen extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.1)),
                     ),
-                    SizedBox(width: 8),
-                    Text('24 Aralık · Perşembe',
-                        style: TextStyle(color: FitRexColors.muted, fontSize: 12)),
+                    const SizedBox(width: 8),
+                    Text(DateUtilsTr.formatDayMonthWeekday(now),
+                        style: const TextStyle(color: FitRexColors.muted, fontSize: 12)),
                   ],
                 ),
                 const SizedBox(height: 6),

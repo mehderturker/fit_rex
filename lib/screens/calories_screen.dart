@@ -4,6 +4,7 @@ import '../data/body_regions_data.dart';
 import '../models/fit_rex_models.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
+import '../utils/date_utils_tr.dart';
 
 class CaloriesScreen extends StatelessWidget {
   final FitRexStore store;
@@ -31,6 +32,8 @@ class CaloriesScreen extends StatelessWidget {
         const SizedBox(height: 2),
         const Text('Kalori & Makro Takibi',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        Text(DateUtilsTr.formatDayMonthWeekday(DateTime.now()),
+            style: const TextStyle(color: FitRexColors.muted, fontSize: 13)),
         const SizedBox(height: 12),
 
         // Kalori Halkası
