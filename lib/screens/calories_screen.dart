@@ -47,15 +47,15 @@ class CaloriesScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 _CalorieHistoryPillButton(
                   count: store.calorieHistory.length,
                   onTap: () => showCalorieHistorySheet(context, store),
                 ),
-                const SizedBox(height: 6),
-                _EditGoalsPillButton(
+                const SizedBox(width: 6),
+                _EditGoalsPencilButton(
                   onTap: () => _openEditGoalsSheet(context),
                 ),
               ],
@@ -94,31 +94,12 @@ class CaloriesScreen extends StatelessWidget {
                               style: TextStyle(
                                   color: FitRexColors.muted, fontSize: 12)),
                           const SizedBox(height: 2),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () => _openEditGoalsSheet(context),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Hedef: ${store.kcalGoal} kcal',
-                                      style: const TextStyle(
-                                        color: FitRexColors.gold,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 3),
-                                    const Icon(Icons.edit_rounded,
-                                        size: 11, color: FitRexColors.gold),
-                                  ],
-                                ),
-                              ),
+                          Text(
+                            'Hedef: ${store.kcalGoal} kcal',
+                            style: const TextStyle(
+                              color: FitRexColors.gold,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -644,39 +625,32 @@ class _CalorieRingPainter extends CustomPainter {
       oldDelegate.ratio != ratio || oldDelegate.color != color;
 }
 
-class _EditGoalsPillButton extends StatelessWidget {
+class _EditGoalsPencilButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _EditGoalsPillButton({required this.onTap});
+  const _EditGoalsPencilButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: FitRexColors.cardAlt,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
+    return Tooltip(
+      message: 'Hedefleri Düzenle',
+      child: Material(
+        color: FitRexColors.cardAlt,
         borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: FitRexColors.border),
-          ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.tune_rounded, size: 14, color: FitRexColors.gold),
-              SizedBox(width: 5),
-              Text(
-                'Hedefler',
-                style: TextStyle(
-                  color: FitRexColors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: FitRexColors.border),
+            ),
+            child: const Icon(
+              Icons.edit_rounded,
+              size: 15,
+              color: FitRexColors.gold,
+            ),
           ),
         ),
       ),

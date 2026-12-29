@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
 import 'package:fit_rex/models/fit_rex_models.dart';
@@ -169,8 +170,8 @@ void main() {
     await tester.tap(find.text('Kalori'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hedefler'), findsOneWidget);
-    await tester.tap(find.text('Hedefler'));
+    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.edit_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Günlük Kalori & Makro Hedefleri'), findsOneWidget);
@@ -181,5 +182,27 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hedef: 1900 kcal'), findsOneWidget);
+  });
+
+  testWidgets('Saved workout menu removes Rename and edit sheet edits sets',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Antrenman'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yeniden Adlandır'), findsNothing);
+    expect(find.text('Düzenle & Hareket Ekle'), findsOneWidget);
+
+    await tester.tap(find.text('Düzenle & Hareket Ekle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 set'), findsOneWidget);
+    expect(find.text('1. Set'), findsWidgets);
+    expect(find.text('Set Ekle'), findsWidgets);
   });
 }
