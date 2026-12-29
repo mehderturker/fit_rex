@@ -613,7 +613,26 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
     final setsCtrl = TextEditingController();
     final repsCtrl = TextEditingController();
     final kgCtrl = TextEditingController();
+    final List<TextEditingController> perSetKgCtrls = [];
+    final List<TextEditingController> perSetRepsCtrls = [];
+    final Set<int> customKgIndices = {};
+    final Set<int> customRepsIndices = {};
     String? sheetError;
+
+    void syncPerSetCount(int count) {
+      final target = count.clamp(0, 12);
+      while (perSetKgCtrls.length < target) {
+        perSetKgCtrls.add(TextEditingController(text: kgCtrl.text.trim()));
+        perSetRepsCtrls.add(TextEditingController(text: repsCtrl.text.trim()));
+      }
+      while (perSetKgCtrls.length > target) {
+        final idx = perSetKgCtrls.length - 1;
+        perSetKgCtrls.removeLast().dispose();
+        perSetRepsCtrls.removeLast().dispose();
+        customKgIndices.remove(idx);
+        customRepsIndices.remove(idx);
+      }
+    }
 
     showModalBottomSheet(
       context: context,
@@ -623,132 +642,269 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-              18, 18, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(region.name.toUpperCase(),
-                  style: const TextStyle(
-                      color: FitRexColors.gold,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2)),
-              const SizedBox(height: 2),
-              Text(ex.name,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: setsCtrl,
-                      inputFormatters: [LeadingZeroStripFormatter()],
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                          labelText: 'Set Sayısı *', hintText: 'Örn: 3'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: repsCtrl,
-                      inputFormatters: [LeadingZeroStripFormatter()],
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                          labelText: ex.isTimeBased ? 'Süre (sn) *' : 'Tekrar *',
-                          hintText: ex.isTimeBased ? 'Örn: 60' : 'Örn: 10'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: kgCtrl,
-                      inputFormatters: [LeadingZeroStripFormatter()],
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                          labelText: 'Ağırlık (kg)', hintText: 'Örn: 20'),
-                    ),
-                  ),
-                ],
-              ),
-              if (sheetError != null) ...[
-                const SizedBox(height: 10),
-                Text('⚠️ $sheetError',
+        builder: (ctx, setModalState) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+                18, 18, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(region.name.toUpperCase(),
                     style: const TextStyle(
-                        color: FitRexColors.red,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700)),
-              ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    final sets = int.tryParse(setsCtrl.text.trim());
-                    final reps = int.tryParse(repsCtrl.text.trim());
-                    if (sets == null || sets < 1 || reps == null || reps < 1) {
-                      setModalState(() => sheetError =
-                          'Lütfen set ve tekrar/süre değerlerini girin.');
-                      return;
-                    }
-                    final kg =
-                        double.tryParse(kgCtrl.text.replaceAll(',', '.').trim()) ??
-                            0;
-
-                    final setCheck = WorkoutValidator.validateSets(sets);
-                    final repCheck =
-                        WorkoutValidator.validateReps(reps, isTimeBased: ex.isTimeBased);
-                    if (!setCheck.isValid || !repCheck.isValid) {
-                      setModalState(() =>
-                          sheetError = setCheck.message ?? repCheck.message);
-                      return;
-                    }
-
-                  final pickedEx = WorkoutExercise(
-                    name: ex.name,
-                    region: region.name,
-                    meta: '${region.name} · ${ex.equipment}',
-                    isTimeBased: ex.isTimeBased,
-                    sets: List.generate(
-                      sets,
-                      (_) => WorkoutSet(
-                        prev: '${kg == kg.roundToDouble() ? kg.toInt() : kg} kg × $reps ${ex.isTimeBased ? 'sn' : 'tkr'}',
-                        kg: kg,
-                        reps: reps,
+                        color: FitRexColors.gold,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2)),
+                const SizedBox(height: 2),
+                Text(ex.name,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: setsCtrl,
+                        inputFormatters: [LeadingZeroStripFormatter()],
+                        keyboardType: TextInputType.number,
+                        onChanged: (v) {
+                          final parsed = int.tryParse(v.trim()) ?? 0;
+                          setModalState(() {
+                            syncPerSetCount(parsed);
+                            sheetError = null;
+                          });
+                        },
+                        decoration: const InputDecoration(
+                            labelText: 'Set Sayısı *', hintText: 'Örn: 3'),
                       ),
                     ),
-                  );
-                  if (widget.onExercisePicked != null) {
-                    widget.onExercisePicked!(pickedEx);
-                  } else {
-                    widget.store.addExercise(
-                      name: ex.name,
-                      region: region.name,
-                      meta: '${region.name} · ${ex.equipment}',
-                      setCount: sets,
-                      reps: reps,
-                      kg: kg,
-                      isTimeBased: ex.isTimeBased,
-                    );
-                  }
-                  setState(() => _addedExercises.add(pickedEx));
-                  Navigator.pop(ctx);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: FitRexColors.gold,
-                  foregroundColor: const Color(0xFF111317),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: repsCtrl,
+                        inputFormatters: [LeadingZeroStripFormatter()],
+                        keyboardType: TextInputType.number,
+                        onChanged: (v) {
+                          setModalState(() {
+                            for (int i = 0; i < perSetRepsCtrls.length; i++) {
+                              if (!customRepsIndices.contains(i)) {
+                                perSetRepsCtrls[i].text = v.trim();
+                              }
+                            }
+                            sheetError = null;
+                          });
+                        },
+                        decoration: InputDecoration(
+                            labelText:
+                                ex.isTimeBased ? 'Süre (sn) *' : 'Tekrar *',
+                            hintText: ex.isTimeBased ? 'Örn: 60' : 'Örn: 10'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: kgCtrl,
+                        inputFormatters: [LeadingZeroStripFormatter()],
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                        onChanged: (v) {
+                          setModalState(() {
+                            for (int i = 0; i < perSetKgCtrls.length; i++) {
+                              if (!customKgIndices.contains(i)) {
+                                perSetKgCtrls[i].text = v.trim();
+                              }
+                            }
+                          });
+                        },
+                        decoration: const InputDecoration(
+                            labelText: 'Ağırlık (kg)', hintText: 'Örn: 20'),
+                      ),
+                    ),
+                  ],
                 ),
-                child: const Text('Antrenmana Ekle +',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-              ),
+                if (perSetKgCtrls.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Text(
+                    'SET BAZLI KİLO & TEKRAR (İSTEĞE BAĞLI FARKLI GİRİN)',
+                    style: TextStyle(
+                      color: FitRexColors.muted,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...List.generate(perSetKgCtrls.length, (i) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 48,
+                            child: Text(
+                              '${i + 1}. Set',
+                              style: const TextStyle(
+                                color: FitRexColors.gold,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: TextField(
+                              controller: perSetKgCtrls[i],
+                              inputFormatters: [LeadingZeroStripFormatter()],
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
+                              onChanged: (_) => customKgIndices.add(i),
+                              style: const TextStyle(
+                                  fontSize: 13, fontFamily: 'monospace'),
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 8),
+                                hintText: '0',
+                                suffixText: 'kg',
+                                suffixStyle: TextStyle(
+                                    color: FitRexColors.muted, fontSize: 11.5),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: perSetRepsCtrls[i],
+                              inputFormatters: [LeadingZeroStripFormatter()],
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) => customRepsIndices.add(i),
+                              style: const TextStyle(
+                                  fontSize: 13, fontFamily: 'monospace'),
+                              decoration: InputDecoration(
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 8),
+                                hintText: ex.isTimeBased ? '60' : '10',
+                                suffixText: ex.isTimeBased ? 'sn' : 'tekrar',
+                                suffixStyle: const TextStyle(
+                                    color: FitRexColors.muted, fontSize: 11.5),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+                if (sheetError != null) ...[
+                  const SizedBox(height: 10),
+                  Text('⚠️ $sheetError',
+                      style: const TextStyle(
+                          color: FitRexColors.red,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700)),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final sets = int.tryParse(setsCtrl.text.trim());
+                      final defaultReps = int.tryParse(repsCtrl.text.trim());
+                      if (sets == null || sets < 1) {
+                        setModalState(() =>
+                            sheetError = 'Lütfen geçerli bir set sayısı girin.');
+                        return;
+                      }
+                      final setCheck = WorkoutValidator.validateSets(sets);
+                      if (!setCheck.isValid) {
+                        setModalState(() => sheetError = setCheck.message);
+                        return;
+                      }
+                      final defaultKg = double.tryParse(
+                              kgCtrl.text.replaceAll(',', '.').trim()) ??
+                          0;
+                      final unit = ex.isTimeBased ? 'sn' : 'tkr';
+                      final List<WorkoutSet> builtSets = [];
+
+                      for (int i = 0; i < sets; i++) {
+                        final rowKgText = i < perSetKgCtrls.length
+                            ? perSetKgCtrls[i].text.trim()
+                            : '';
+                        final rowRepsText = i < perSetRepsCtrls.length
+                            ? perSetRepsCtrls[i].text.trim()
+                            : '';
+                        final rowKg = rowKgText.isEmpty
+                            ? defaultKg
+                            : (double.tryParse(rowKgText.replaceAll(',', '.')) ??
+                                defaultKg);
+                        final rowReps = rowRepsText.isEmpty
+                            ? defaultReps
+                            : int.tryParse(rowRepsText);
+
+                        if (rowReps == null || rowReps < 1) {
+                          setModalState(() => sheetError =
+                              'Lütfen ${i + 1}. set için tekrar/süre değerini girin.');
+                          return;
+                        }
+                        final repCheck = WorkoutValidator.validateReps(rowReps,
+                            isTimeBased: ex.isTimeBased);
+                        if (!repCheck.isValid) {
+                          setModalState(() => sheetError = repCheck.message);
+                          return;
+                        }
+                        final kgLabel = rowKg == rowKg.roundToDouble()
+                            ? rowKg.toInt().toString()
+                            : rowKg.toString();
+                        builtSets.add(WorkoutSet(
+                          prev: '$kgLabel kg × $rowReps $unit',
+                          kg: rowKg,
+                          reps: rowReps,
+                        ));
+                      }
+
+                      final pickedEx = WorkoutExercise(
+                        name: ex.name,
+                        region: region.name,
+                        meta: '${region.name} · ${ex.equipment}',
+                        isTimeBased: ex.isTimeBased,
+                        sets: builtSets,
+                      );
+                      if (widget.onExercisePicked != null) {
+                        widget.onExercisePicked!(pickedEx);
+                      } else {
+                        widget.store.addExercise(
+                          name: ex.name,
+                          region: region.name,
+                          meta: '${region.name} · ${ex.equipment}',
+                          setCount: sets,
+                          reps: builtSets.first.reps,
+                          kg: builtSets.first.kg,
+                          isTimeBased: ex.isTimeBased,
+                          customSets: builtSets,
+                        );
+                      }
+                      setState(() => _addedExercises.add(pickedEx));
+                      Navigator.pop(ctx);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: FitRexColors.gold,
+                      foregroundColor: const Color(0xFF111317),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('Antrenmana Ekle +',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 15)),
+                  ),
+                ),
+              ],
             ),
-            ],
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
 import 'package:fit_rex/models/fit_rex_models.dart';
 import 'package:fit_rex/screens/calories_screen.dart';
+import 'package:fit_rex/screens/regions_screen.dart';
 import 'package:fit_rex/state/fit_rex_store.dart';
 import 'package:fit_rex/theme/app_theme.dart';
 import 'package:fit_rex/utils/date_utils_tr.dart';
@@ -204,5 +205,56 @@ void main() {
     expect(find.text('3 set'), findsOneWidget);
     expect(find.text('1. Set'), findsWidgets);
     expect(find.text('Set Ekle'), findsWidgets);
+  });
+
+  testWidgets('RegionsPickerPage supports different weights and reps per set',
+      (WidgetTester tester) async {
+    final store = FitRexStore();
+    WorkoutExercise? picked;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RegionsPickerPage(
+          store: store,
+          onExercisePicked: (ex) => picked = ex,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Göğüs'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('+ Seç').first);
+    await tester.pumpAndSettle();
+
+    // Top 3 fields: Set Sayısı *, Tekrar *, Ağırlık (kg)
+    await tester.enterText(find.byType(TextField).at(0), '3');
+    await tester.enterText(find.byType(TextField).at(1), '8');
+    await tester.enterText(find.byType(TextField).at(2), '100');
+    await tester.pumpAndSettle();
+
+    expect(find.text('1. Set'), findsOneWidget);
+    expect(find.text('2. Set'), findsOneWidget);
+    expect(find.text('3. Set'), findsOneWidget);
+
+    // Customize 2nd set (indices: 3,4 -> 1st set; 5,6 -> 2nd set; 7,8 -> 3rd set)
+    await tester.enterText(find.byType(TextField).at(5), '110');
+    await tester.enterText(find.byType(TextField).at(6), '5');
+    await tester.enterText(find.byType(TextField).at(7), '120');
+    await tester.enterText(find.byType(TextField).at(8), '4');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Antrenmana Ekle +'));
+    await tester.pumpAndSettle();
+
+    expect(picked, isNotNull);
+    expect(picked!.sets.length, 3);
+    expect(picked!.sets[0].kg, 100);
+    expect(picked!.sets[0].reps, 8);
+    expect(picked!.sets[1].kg, 110);
+    expect(picked!.sets[1].reps, 5);
+    expect(picked!.sets[2].kg, 120);
+    expect(picked!.sets[2].reps, 4);
   });
 }
