@@ -21,11 +21,35 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
   FitRexStore get store => widget.store;
 
   void _openEditMealSheet(BuildContext context, int index, MealEntry meal) {
-    final nameCtrl = TextEditingController(text: meal.name);
-    final kcalCtrl = TextEditingController(text: '${meal.kcal}');
-    final pCtrl = TextEditingController(text: '${meal.protein}');
-    final cCtrl = TextEditingController(text: '${meal.carbs}');
-    final fCtrl = TextEditingController(text: '${meal.fat}');
+    _openMealEditorSheet(
+      context,
+      title: 'Öğünü Düzenle',
+      initial: meal,
+      onSave: (updated) => store.updateMealAt(index, updated),
+    );
+  }
+
+  void _openEditRoutineMealSheet(
+      BuildContext context, int index, MealEntry meal) {
+    _openMealEditorSheet(
+      context,
+      title: 'Rutin Öğünü Düzenle',
+      initial: meal,
+      onSave: (updated) => store.updateRoutineMealAt(index, updated),
+    );
+  }
+
+  void _openMealEditorSheet(
+    BuildContext context, {
+    required String title,
+    required MealEntry initial,
+    required ValueChanged<MealEntry> onSave,
+  }) {
+    final nameCtrl = TextEditingController(text: initial.name);
+    final kcalCtrl = TextEditingController(text: '${initial.kcal}');
+    final pCtrl = TextEditingController(text: '${initial.protein}');
+    final cCtrl = TextEditingController(text: '${initial.carbs}');
+    final fCtrl = TextEditingController(text: '${initial.fat}');
 
     showModalBottomSheet(
       context: context,
@@ -42,8 +66,9 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Öğünü Düzenle',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
               TextField(
                 controller: nameCtrl,
@@ -90,13 +115,12 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
                   onPressed: () {
                     final name = nameCtrl.text.trim();
                     if (name.isEmpty) return;
-                    final p = int.tryParse(pCtrl.text.trim()) ?? meal.protein;
-                    final c = int.tryParse(cCtrl.text.trim()) ?? meal.carbs;
-                    final f = int.tryParse(fCtrl.text.trim()) ?? meal.fat;
+                    final p = int.tryParse(pCtrl.text.trim()) ?? initial.protein;
+                    final c = int.tryParse(cCtrl.text.trim()) ?? initial.carbs;
+                    final f = int.tryParse(fCtrl.text.trim()) ?? initial.fat;
                     final kcal = int.tryParse(kcalCtrl.text.trim()) ??
                         ((p * 4) + (c * 4) + (f * 9));
-                    store.updateMealAt(
-                      index,
+                    onSave(
                       MealEntry(
                         name: name,
                         kcal: kcal,
@@ -553,9 +577,20 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
                               const SizedBox(width: 8),
                               InkWell(
                                 borderRadius: BorderRadius.circular(99),
+                                onTap: () =>
+                                    _openEditRoutineMealSheet(context, i, rm),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(3),
+                                  child: Icon(Icons.edit_outlined,
+                                      size: 14, color: FitRexColors.gold),
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(99),
                                 onTap: () => store.removeRoutineMealAt(i),
                                 child: const Padding(
-                                  padding: EdgeInsets.all(2),
+                                  padding: EdgeInsets.all(3),
                                   child: Icon(Icons.close_rounded,
                                       size: 14, color: FitRexColors.muted),
                                 ),
