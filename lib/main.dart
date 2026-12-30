@@ -32,18 +32,28 @@ class FitRexShell extends StatefulWidget {
   State<FitRexShell> createState() => _FitRexShellState();
 }
 
-class _FitRexShellState extends State<FitRexShell> {
+class _FitRexShellState extends State<FitRexShell>
+    with WidgetsBindingObserver {
   final FitRexStore _store = FitRexStore();
   int _tab = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _store.load();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _store.onAppResumed();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _store.dispose();
     super.dispose();
   }

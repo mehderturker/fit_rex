@@ -67,6 +67,7 @@ class FitRexStore extends ChangeNotifier {
 
   int restSecondsLeft = 0;
   Timer? _restTimer;
+  Timer? _midnightTimer;
 
   FitRexStore() {
     _seedDefaults();
@@ -383,25 +384,8 @@ class FitRexStore extends ChangeNotifier {
       }
 
       // Reset daily calories/workout boost automatically when a new calendar day starts
-      if (mealsDateKey != todayKey) {
-        if (mealsDateKey.isNotEmpty && meals.isNotEmpty) {
-          _upsertCalorieHistory(
-            CalorieHistoryDay(
-              dateKey: mealsDateKey,
-              kcalGoal: kcalGoal,
-              meals: List<MealEntry>.from(meals),
-            ),
-          );
-        }
-        mealsDateKey = todayKey;
-        meals = [];
-        kcalGoal = baseKcalGoal;
-        pGoal = basePGoal;
-        cGoal = baseCGoal;
-        fGoal = baseFGoal;
-        workoutFinishedToday = false;
-        _save();
-      }
+      syncDayIfChanged();
+      _scheduleMidnightReset();
       notifyListeners();
     } catch (_) {}
   }
@@ -863,7 +847,52 @@ class FitRexStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool syncDayIfChanged({DateTime? nowOverride}) {
+    final now = nowOverride ?? DateTime.now();
+    final today = DateUtilsTr.dateOnly(now);
+    final todayKey = DateUtilsTr.toKey(today);
+    if (mealsDateKey == todayKey) return false;
+
+    if (mealsDateKey.isNotEmpty && meals.isNotEmpty) {
+      _upsertCalorieHistory(
+        CalorieHistoryDay(
+          dateKey: mealsDateKey,
+          kcalGoal: kcalGoal,
+          meals: List<MealEntry>.from(meals),
+        ),
+      );
+    }
+    mealsDateKey = todayKey;
+    meals = [];
+    kcalGoal = baseKcalGoal;
+    pGoal = basePGoal;
+    cGoal = baseCGoal;
+    fGoal = baseFGoal;
+    workoutFinishedToday = false;
+    selectedHistoryDate = today;
+    focusedHistoryMonth = DateTime(today.year, today.month, 1);
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  void onAppResumed() {
+    syncDayIfChanged();
+    _scheduleMidnightReset();
+  }
+
+  void _scheduleMidnightReset() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    _midnightTimer = Timer(nextMidnight.difference(now), () {
+      syncDayIfChanged();
+      _scheduleMidnightReset();
+    });
+  }
+
   void addMeal(MealEntry meal) {
+    syncDayIfChanged();
     meals.add(meal);
     _save();
     notifyListeners();
@@ -953,6 +982,7 @@ class FitRexStore extends ChangeNotifier {
   void dispose() {
     _restTimer?.cancel();
     _workoutTimer?.cancel();
+    _midnightTimer?.cancel();
     super.dispose();
   }
 }
