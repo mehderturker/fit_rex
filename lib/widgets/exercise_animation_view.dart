@@ -61,6 +61,23 @@ class ExerciseMotionSpec {
     required this.formTip,
   });
 
+  String get equipLabel {
+    switch (equip) {
+      case _EquipType.barbell:
+        return 'BARBELL';
+      case _EquipType.dumbbell:
+        return 'DUMBBELL';
+      case _EquipType.cable:
+        return 'CABLE';
+      case _EquipType.machine:
+        return 'MAKİNE';
+      case _EquipType.bodyweight:
+        return 'VÜCUT AĞIRLIĞI';
+      case _EquipType.pullupBar:
+        return 'BARFİKS BARI';
+    }
+  }
+
   String get zoneLabel {
     switch (zone) {
       case _MuscleZone.chest:
@@ -759,10 +776,35 @@ class _ExerciseVectorPainter extends CustomPainter {
     final headFill = Paint()..color = const Color(0xFFE5E7EB);
     canvas.drawCircle(p(pose.head), size.height * 0.068, headFill);
 
-    // Joints
-    final jointPaint = Paint()..color = FitRexColors.surface;
+    // Equipment badge in top-left corner
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: spec.equipLabel,
+        style: const TextStyle(
+          color: FitRexColors.gold,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.9,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final badgeRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(10, 8, textPainter.width + 12, 18),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(
+      badgeRect,
+      Paint()..color = FitRexColors.gold.withValues(alpha: 0.14),
+    );
+    textPainter.paint(canvas, const Offset(16, 10.5));
+
+    // Joints (clear rimmed circles so elbow & shoulder angles stand out)
+    final jointRim = Paint()..color = const Color(0xFFF3F4F6);
+    final jointCore = Paint()..color = FitRexColors.surface;
     for (final j in [pose.shoulder, pose.elbow, pose.hip, pose.knee]) {
-      canvas.drawCircle(p(j), 3.0, jointPaint);
+      canvas.drawCircle(p(j), 4.5, jointRim);
+      canvas.drawCircle(p(j), 2.2, jointCore);
     }
 
     // Equipment at hand
@@ -839,47 +881,80 @@ class _ExerciseVectorPainter extends CustomPainter {
     }
     final handPx = p(pose.hand);
     final platePaint = Paint()..color = FitRexColors.gold;
+    final darkHubPaint = Paint()..color = FitRexColors.surface;
+    final plateRimPaint = Paint()
+      ..color = const Color(0xFFFDE68A)
+      ..strokeWidth = 1.8
+      ..style = PaintingStyle.stroke;
     final barPaint = Paint()
       ..color = const Color(0xFFE5E7EB)
-      ..strokeWidth = 3
+      ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
 
     if (spec.equip == _EquipType.barbell) {
+      // Olympic circular plate + barbell shaft
+      canvas.drawCircle(handPx, 12.5, platePaint);
+      canvas.drawCircle(handPx, 12.5, plateRimPaint);
+      canvas.drawCircle(handPx, 4.2, darkHubPaint);
       canvas.drawLine(
-        handPx + const Offset(-16, 0),
-        handPx + const Offset(16, 0),
+        handPx + const Offset(-14, 0),
+        handPx + const Offset(14, 0),
         barPaint,
       );
+      canvas.drawCircle(handPx, 2.5, darkHubPaint);
+    } else if (spec.equip == _EquipType.dumbbell) {
+      // Classic two-sided dumbbell: [|===|]
+      canvas.drawLine(
+        handPx + const Offset(-9, 0),
+        handPx + const Offset(9, 0),
+        barPaint,
+      );
+      for (final dx in [-9.0, 9.0]) {
+        final rect = Rect.fromCenter(
+          center: handPx + Offset(dx, 0),
+          width: 5.5,
+          height: 14,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+          platePaint,
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(2)),
+          plateRimPaint,
+        );
+      }
+    } else if (spec.equip == _EquipType.cable) {
+      // Cable D-handle
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: handPx, width: 14, height: 14),
+          Rect.fromCenter(center: handPx, width: 10, height: 10),
           const Radius.circular(3),
         ),
-        platePaint,
+        plateRimPaint,
       );
-    } else if (spec.equip == _EquipType.dumbbell) {
+      canvas.drawCircle(handPx, 3.0, platePaint);
+    } else {
+      // Machine roller / grip pad
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: handPx, width: 14, height: 8),
-          const Radius.circular(2.5),
+          const Radius.circular(4),
         ),
         platePaint,
       );
-    } else {
-      canvas.drawCircle(handPx, 5.5, platePaint);
     }
   }
 
   (_Pose, _Pose) _posesFor(ExerciseMotionType motion) {
     switch (motion) {
       case ExerciseMotionType.benchPress:
-      case ExerciseMotionType.chestFly:
         return (
           const _Pose(
             head: Offset(0.32, 0.56),
             shoulder: Offset(0.39, 0.59),
-            elbow: Offset(0.39, 0.45),
-            hand: Offset(0.39, 0.28),
+            elbow: Offset(0.41, 0.43),
+            hand: Offset(0.40, 0.27),
             hip: Offset(0.58, 0.61),
             knee: Offset(0.68, 0.65),
             ankle: Offset(0.69, 0.85),
@@ -887,8 +962,29 @@ class _ExerciseVectorPainter extends CustomPainter {
           const _Pose(
             head: Offset(0.32, 0.56),
             shoulder: Offset(0.39, 0.59),
-            elbow: Offset(0.37, 0.68),
-            hand: Offset(0.39, 0.50),
+            elbow: Offset(0.33, 0.72),
+            hand: Offset(0.40, 0.50),
+            hip: Offset(0.58, 0.61),
+            knee: Offset(0.68, 0.65),
+            ankle: Offset(0.69, 0.85),
+          ),
+        );
+      case ExerciseMotionType.chestFly:
+        return (
+          const _Pose(
+            head: Offset(0.32, 0.56),
+            shoulder: Offset(0.39, 0.59),
+            elbow: Offset(0.42, 0.43),
+            hand: Offset(0.41, 0.27),
+            hip: Offset(0.58, 0.61),
+            knee: Offset(0.68, 0.65),
+            ankle: Offset(0.69, 0.85),
+          ),
+          const _Pose(
+            head: Offset(0.32, 0.56),
+            shoulder: Offset(0.39, 0.59),
+            elbow: Offset(0.31, 0.66),
+            hand: Offset(0.24, 0.58),
             hip: Offset(0.58, 0.61),
             knee: Offset(0.68, 0.65),
             ankle: Offset(0.69, 0.85),
@@ -899,8 +995,8 @@ class _ExerciseVectorPainter extends CustomPainter {
           const _Pose(
             head: Offset(0.35, 0.36),
             shoulder: Offset(0.41, 0.44),
-            elbow: Offset(0.44, 0.31),
-            hand: Offset(0.45, 0.18),
+            elbow: Offset(0.44, 0.30),
+            hand: Offset(0.46, 0.16),
             hip: Offset(0.55, 0.63),
             knee: Offset(0.66, 0.66),
             ankle: Offset(0.67, 0.85),
@@ -908,8 +1004,8 @@ class _ExerciseVectorPainter extends CustomPainter {
           const _Pose(
             head: Offset(0.35, 0.36),
             shoulder: Offset(0.41, 0.44),
-            elbow: Offset(0.36, 0.52),
-            hand: Offset(0.44, 0.38),
+            elbow: Offset(0.33, 0.55),
+            hand: Offset(0.43, 0.38),
             hip: Offset(0.55, 0.63),
             knee: Offset(0.66, 0.66),
             ankle: Offset(0.67, 0.85),
