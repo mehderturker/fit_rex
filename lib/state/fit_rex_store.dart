@@ -937,6 +937,13 @@ class FitRexStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateMealAt(int index, MealEntry updated) {
+    if (index < 0 || index >= meals.length) return;
+    meals[index] = updated;
+    _save();
+    notifyListeners();
+  }
+
   void addRoutineMeal(MealEntry meal) {
     routineMeals.add(meal);
     _save();

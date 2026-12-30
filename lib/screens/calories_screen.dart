@@ -20,6 +20,111 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
 
   FitRexStore get store => widget.store;
 
+  void _openEditMealSheet(BuildContext context, int index, MealEntry meal) {
+    final nameCtrl = TextEditingController(text: meal.name);
+    final kcalCtrl = TextEditingController(text: '${meal.kcal}');
+    final pCtrl = TextEditingController(text: '${meal.protein}');
+    final cCtrl = TextEditingController(text: '${meal.carbs}');
+    final fCtrl = TextEditingController(text: '${meal.fat}');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Öğünü Düzenle',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Öğün Adı'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: kcalCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Kalori (kcal)'),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: pCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Protein (g)'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: cCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Karb (g)'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: fCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Yağ (g)'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final name = nameCtrl.text.trim();
+                    if (name.isEmpty) return;
+                    final p = int.tryParse(pCtrl.text.trim()) ?? meal.protein;
+                    final c = int.tryParse(cCtrl.text.trim()) ?? meal.carbs;
+                    final f = int.tryParse(fCtrl.text.trim()) ?? meal.fat;
+                    final kcal = int.tryParse(kcalCtrl.text.trim()) ??
+                        ((p * 4) + (c * 4) + (f * 9));
+                    store.updateMealAt(
+                      index,
+                      MealEntry(
+                        name: name,
+                        kcal: kcal,
+                        protein: p,
+                        carbs: c,
+                        fat: f,
+                      ),
+                    );
+                    Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FitRexColors.gold,
+                    foregroundColor: const Color(0xFF111317),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Kaydet',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final kcal = store.totalKcal;
@@ -224,6 +329,34 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
                                 ),
                                 InkWell(
                                   borderRadius: BorderRadius.circular(6),
+                                  onTap: () => _openEditMealSheet(context, i, m),
+                                  child: const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 3),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.edit_outlined,
+                                          size: 15,
+                                          color: FitRexColors.gold,
+                                        ),
+                                        SizedBox(width: 3),
+                                        Text(
+                                          'Düzenle',
+                                          style: TextStyle(
+                                            color: FitRexColors.gold,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(6),
                                   onTap: () {
                                     setState(() {
                                       _expandedMealIndices.remove(i);
@@ -231,11 +364,26 @@ class _CaloriesScreenState extends State<CaloriesScreen> {
                                     });
                                   },
                                   child: const Padding(
-                                    padding: EdgeInsets.all(2),
-                                    child: Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 16,
-                                      color: Color(0xFFFF8E95),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 3),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 15,
+                                          color: Color(0xFFFF8E95),
+                                        ),
+                                        SizedBox(width: 3),
+                                        Text(
+                                          'Sil',
+                                          style: TextStyle(
+                                            color: Color(0xFFFF8E95),
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),

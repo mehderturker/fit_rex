@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../utils/workout_validators.dart';
 import '../widgets/exercise_animation_view.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
+import '../widgets/workout_detail_sheet.dart';
 import 'regions_screen.dart';
 
 class WorkoutScreen extends StatelessWidget {
@@ -136,7 +137,10 @@ class WorkoutScreen extends StatelessWidget {
         else
           ...store.savedWorkouts.map((sw) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _openReadOnlySavedWorkout(context, sw),
+                  child: Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -241,7 +245,8 @@ class WorkoutScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              )),
+              ),
+            )),
       ],
     );
   }
@@ -618,6 +623,53 @@ class WorkoutScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openReadOnlySavedWorkout(BuildContext context, SavedWorkout sw) {
+    final totalSets = sw.exercises.fold<int>(0, (s, e) => s + e.sets.length);
+    showWorkoutReadOnlyView(
+      context,
+      title: sw.name,
+      subtitle: 'Kayıtlı Antrenman Programı',
+      stats: [
+        WorkoutDetailStat(label: 'Hareket', value: '${sw.exercises.length}'),
+        WorkoutDetailStat(label: 'Toplam Set', value: '$totalSets'),
+      ],
+      exercises: sw.exercises.map((ex) {
+        final unit = ex.isTimeBased ? 'sn' : 'tkr';
+        return WorkoutDetailExerciseItem(
+          name: ex.name,
+          subtitle: ex.region,
+          setLines: List.generate(ex.sets.length, (idx) {
+            final s = ex.sets[idx];
+            final kgStr = s.kg > 0
+                ? '${s.kg % 1 == 0 ? s.kg.toInt() : s.kg} kg × '
+                : '';
+            return '${idx + 1}. Set · $kgStr${s.reps} $unit';
+          }),
+        );
+      }).toList(),
+      onEdit: () => _openEditSavedWorkoutSheet(context, sw),
+      bottomAction: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: () {
+            Navigator.pop(context);
+            store.startSavedWorkout(sw);
+          },
+          icon: const Icon(Icons.play_arrow_rounded, size: 20),
+          label: const Text('Antrenmanı Başlat',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: FitRexColors.gold,
+            foregroundColor: const Color(0xFF111317),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+        ),
+      ),
     );
   }
 
