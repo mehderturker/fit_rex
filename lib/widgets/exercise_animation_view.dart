@@ -814,9 +814,19 @@ const Map<ExerciseMotionType, String> kCustomMotionMediaSlugs = {
   ExerciseMotionType.bentOverRow: 'bent_over_row',
   ExerciseMotionType.latPulldown: 'lat_pulldown',
   ExerciseMotionType.pullUp: 'pull_up',
+  ExerciseMotionType.seatedRow: 'seated_row',
   ExerciseMotionType.overheadPress: 'overhead_press',
+  ExerciseMotionType.lateralRaise: 'lateral_raise',
+  ExerciseMotionType.frontRaise: 'front_raise',
   ExerciseMotionType.squat: 'squat',
   ExerciseMotionType.deadlift: 'deadlift',
+  ExerciseMotionType.lunge: 'lunge',
+  ExerciseMotionType.hipThrust: 'hip_thrust',
+  ExerciseMotionType.legExtension: 'leg_extension',
+  ExerciseMotionType.calfRaise: 'calf_raise',
+  ExerciseMotionType.plank: 'plank',
+  ExerciseMotionType.crunch: 'crunch',
+  ExerciseMotionType.legRaise: 'leg_raise',
 };
 
 class ExerciseAnimationView extends StatefulWidget {
