@@ -802,8 +802,13 @@ ExerciseMotionSpec _classifyRaw(String name, String region) {
 const String _kMediaBaseUrl =
     'https://raw.githubusercontent.com/mehderturker/fit_rex/develop/media/exercises';
 
-const Map<String, String> kCustomExerciseMediaSlugs = {
-  'Barbell Bench Press': 'barbell_bench_press',
+const Map<ExerciseMotionType, String> kCustomMotionMediaSlugs = {
+  ExerciseMotionType.benchPress: 'barbell_bench_press',
+  ExerciseMotionType.inclinePress: 'incline_press',
+  ExerciseMotionType.latPulldown: 'lat_pulldown',
+  ExerciseMotionType.overheadPress: 'overhead_press',
+  ExerciseMotionType.squat: 'squat',
+  ExerciseMotionType.deadlift: 'deadlift',
 };
 
 class ExerciseAnimationView extends StatefulWidget {
@@ -844,7 +849,7 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
   }
 
   Widget _buildVisual(ExerciseMotionSpec spec) {
-    final slug = kCustomExerciseMediaSlugs[widget.exerciseName];
+    final slug = kCustomMotionMediaSlugs[spec.motion];
     final vectorFallback = AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) {
