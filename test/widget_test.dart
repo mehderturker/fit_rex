@@ -280,4 +280,25 @@ void main() {
     final archived = store.calorieHistory.firstWhere((d) => d.dateKey == prevKey);
     expect(archived.meals.length, prevMealCount);
   });
+
+  testWidgets('CaloriesScreen expands meal macros on tap and adds routine meal',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kalori'));
+    await tester.pumpAndSettle();
+
+    // Macro details hidden until tapped
+    expect(find.textContaining('P: 28g'), findsNothing);
+    await tester.tap(find.text('Kahvaltı · Yulaf, yoğurt ve muz'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('P: 28g'), findsOneWidget);
+
+    // Routine meal quick-add increases total kcal (1840 + 450 = 2290)
+    await tester.scrollUntilVisible(find.text('6 Haşlanmış Yumurta'), 200);
+    await tester.tap(find.text('6 Haşlanmış Yumurta'));
+    await tester.pumpAndSettle();
+    expect(find.text('2290'), findsOneWidget);
+  });
 }

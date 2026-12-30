@@ -62,6 +62,7 @@ class FitRexStore extends ChangeNotifier {
   List<RegionExercise> customRegionExercises = [];
   Map<String, double> acknowledgedWeightThresholds = {};
   List<MealEntry> meals = [];
+  List<MealEntry> routineMeals = [];
   List<CalorieHistoryDay> calorieHistory = [];
   List<WorkoutHistoryDay> historyList = [];
 
@@ -173,6 +174,13 @@ class FitRexStore extends ChangeNotifier {
       MealEntry(name: 'Kahvaltı · Yulaf, yoğurt ve muz', kcal: 540, protein: 28, carbs: 76, fat: 12),
       MealEntry(name: 'Öğle · Tavuk, bulgur ve salata', kcal: 720, protein: 56, carbs: 82, fat: 16),
       MealEntry(name: 'Akşam · Somon ve fırın sebze', kcal: 580, protein: 48, carbs: 53, fat: 24),
+    ].toList();
+
+    routineMeals = const [
+      MealEntry(name: '6 Haşlanmış Yumurta', kcal: 450, protein: 36, carbs: 3, fat: 32),
+      MealEntry(name: '200g Tavuk Göğsü + Pilav', kcal: 620, protein: 52, carbs: 68, fat: 12),
+      MealEntry(name: 'Yulaf + Muz + Yoğurt', kcal: 480, protein: 22, carbs: 70, fat: 11),
+      MealEntry(name: '1 Ölçek Whey Protein', kcal: 120, protein: 24, carbs: 3, fat: 1),
     ].toList();
 
     final d1 = today.subtract(const Duration(days: 1));
@@ -371,6 +379,11 @@ class FitRexStore extends ChangeNotifier {
             .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
+      if (data['routineMeals'] is List) {
+        routineMeals = (data['routineMeals'] as List)
+            .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+      }
       if (data['calorieHistory'] is List) {
         calorieHistory = (data['calorieHistory'] as List)
             .map((e) => CalorieHistoryDay.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -413,6 +426,7 @@ class FitRexStore extends ChangeNotifier {
         'customRegionExercises': customRegionExercises.map((e) => e.toJson()).toList(),
         'acknowledgedWeightThresholds': acknowledgedWeightThresholds,
         'meals': meals.map((e) => e.toJson()).toList(),
+        'routineMeals': routineMeals.map((e) => e.toJson()).toList(),
         'calorieHistory': calorieHistory.map((d) => d.toJson()).toList(),
         'historyList': historyList.map((v) => v.toJson()).toList(),
       };
@@ -919,6 +933,19 @@ class FitRexStore extends ChangeNotifier {
   void removeMealAt(int index) {
     if (index < 0 || index >= meals.length) return;
     meals.removeAt(index);
+    _save();
+    notifyListeners();
+  }
+
+  void addRoutineMeal(MealEntry meal) {
+    routineMeals.add(meal);
+    _save();
+    notifyListeners();
+  }
+
+  void removeRoutineMealAt(int index) {
+    if (index < 0 || index >= routineMeals.length) return;
+    routineMeals.removeAt(index);
     _save();
     notifyListeners();
   }

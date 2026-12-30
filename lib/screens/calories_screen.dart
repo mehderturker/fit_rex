@@ -6,10 +6,19 @@ import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils_tr.dart';
 
-class CaloriesScreen extends StatelessWidget {
+class CaloriesScreen extends StatefulWidget {
   final FitRexStore store;
 
   const CaloriesScreen({super.key, required this.store});
+
+  @override
+  State<CaloriesScreen> createState() => _CaloriesScreenState();
+}
+
+class _CaloriesScreenState extends State<CaloriesScreen> {
+  final Set<int> _expandedMealIndices = {};
+
+  FitRexStore get store => widget.store;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +117,136 @@ class CaloriesScreen extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w700),
                 ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: FitRexColors.border),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Bugünkü Öğünler',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                    ),
+                    Text(
+                      '${store.meals.length} kayıt',
+                      style: const TextStyle(
+                          color: FitRexColors.muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (store.meals.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Bugün henüz öğün eklenmedi.',
+                        style:
+                            TextStyle(color: FitRexColors.muted, fontSize: 12.5),
+                      ),
+                    ),
+                  )
+                else
+                  ...List.generate(store.meals.length, (i) {
+                    final m = store.meals[i];
+                    final isExpanded = _expandedMealIndices.contains(i);
+                    return Column(
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => setState(() {
+                            if (isExpanded) {
+                              _expandedMealIndices.remove(i);
+                            } else {
+                              _expandedMealIndices.add(i);
+                            }
+                          }),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 7, horizontal: 2),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    m.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${m.kcal} kcal',
+                                  style: const TextStyle(
+                                    color: FitRexColors.gold,
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  isExpanded
+                                      ? Icons.keyboard_arrow_up_rounded
+                                      : Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                  color: FitRexColors.muted,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (isExpanded)
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: FitRexColors.cardAlt,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: FitRexColors.border),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'P: ${m.protein}g  ·  K: ${m.carbs}g  ·  Y: ${m.fat}g',
+                                    style: const TextStyle(
+                                      color: FitRexColors.muted,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(6),
+                                  onTap: () {
+                                    setState(() {
+                                      _expandedMealIndices.remove(i);
+                                      store.removeMealAt(i);
+                                    });
+                                  },
+                                  child: const Padding(
+                                    padding: EdgeInsets.all(2),
+                                    child: Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 16,
+                                      color: Color(0xFFFF8E95),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (i < store.meals.length - 1)
+                          const Divider(height: 1, color: FitRexColors.border),
+                      ],
+                    );
+                  }),
               ],
             ),
           ),
@@ -126,57 +265,6 @@ class CaloriesScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Öğün Listesi
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Bugünkü Öğünler',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                    Text('${store.meals.length} kayıt',
-                        style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ...store.meals.map((m) => Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                            bottom: BorderSide(color: FitRexColors.border, width: 0.7)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(m.name,
-                                    style: const TextStyle(
-                                        fontSize: 14, fontWeight: FontWeight.w700)),
-                                Text('${m.protein}g P · ${m.carbs}g K · ${m.fat}g Y',
-                                    style: const TextStyle(
-                                        color: FitRexColors.muted, fontSize: 12)),
-                              ],
-                            ),
-                          ),
-                          Text('${m.kcal} kcal',
-                              style: const TextStyle(
-                                  color: FitRexColors.gold,
-                                  fontFamily: 'monospace',
-                                  fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                    )),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -189,6 +277,149 @@ class CaloriesScreen extends StatelessWidget {
             ),
             child: const Text('Tek Tıkla Öğün Ekle +',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Rutin Öğünlerim
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'RUTİN ÖĞÜNLERİM',
+                            style: TextStyle(
+                              color: FitRexColors.gold,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Sık tükettiğin öğünleri tek dokunuşla ekle',
+                            style: TextStyle(
+                                color: FitRexColors.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => _openAddRoutineMealSheet(context),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: FitRexColors.cardAlt,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: FitRexColors.border),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add_rounded,
+                                size: 15, color: FitRexColors.gold),
+                            SizedBox(width: 4),
+                            Text(
+                              'Rutin Ekle',
+                              style: TextStyle(
+                                color: FitRexColors.text,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (store.routineMeals.isEmpty)
+                  const Text(
+                    'Henüz rutin öğün eklemediniz. "Rutin Ekle" ile örneğin "6 Haşlanmış Yumurta" ekleyebilirsiniz.',
+                    style: TextStyle(color: FitRexColors.muted, fontSize: 12.5),
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: List.generate(store.routineMeals.length, (i) {
+                      final rm = store.routineMeals[i];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          store.addMeal(rm);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              duration: const Duration(seconds: 2),
+                              backgroundColor: FitRexColors.cardAlt,
+                              content: Text(
+                                '${rm.name} eklendi (+${rm.kcal} kcal)',
+                                style:
+                                    const TextStyle(color: FitRexColors.text),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: FitRexColors.cardAlt,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: FitRexColors.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    rm.name,
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700),
+                                  ),
+                                  Text(
+                                    '${rm.kcal} kcal · ${rm.protein}g P',
+                                    style: const TextStyle(
+                                        color: FitRexColors.gold,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(99),
+                                onTap: () => store.removeRoutineMealAt(i),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(2),
+                                  child: Icon(Icons.close_rounded,
+                                      size: 14, color: FitRexColors.muted),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -350,6 +581,127 @@ class CaloriesScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _openAddRoutineMealSheet(BuildContext context) {
+    final nameCtrl = TextEditingController();
+    final kcalCtrl = TextEditingController();
+    final pCtrl = TextEditingController();
+    final cCtrl = TextEditingController();
+    final fCtrl = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Yeni Rutin Öğün Ekle',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              const Text(
+                'Sık tükettiğin öğünleri kaydet, tek tıkla günlüğüne ekle.',
+                style: TextStyle(color: FitRexColors.muted, fontSize: 12.5),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(
+                    hintText: 'Örn: 6 Haşlanmış Yumurta'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: kcalCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Kalori (kcal) · boşsa makrolardan hesaplanır',
+                  hintText: '450',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: pCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration:
+                          const InputDecoration(labelText: 'Protein (g)'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: cCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Karb (g)'),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: TextField(
+                      controller: fCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'Yağ (g)'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    final name = nameCtrl.text.trim();
+                    final pIn = int.tryParse(pCtrl.text.trim());
+                    final cIn = int.tryParse(cCtrl.text.trim());
+                    final fIn = int.tryParse(fCtrl.text.trim());
+                    final kcalIn = int.tryParse(kcalCtrl.text.trim());
+
+                    int p = pIn ?? 0;
+                    int c = cIn ?? 0;
+                    int f = fIn ?? 0;
+                    final int kcal = (kcalIn != null && kcalIn > 0)
+                        ? kcalIn
+                        : (p * 4 + c * 4 + f * 9);
+
+                    if (name.isEmpty || kcal <= 0) return;
+
+                    if (pIn == null && cIn == null && fIn == null) {
+                      p = (kcal * 0.22 / 4).round();
+                      c = ((kcal - p * 4) * 0.65 / 4).round().clamp(0, 9999);
+                      f = ((kcal - p * 4 - c * 4) / 9).round().clamp(0, 9999);
+                    }
+
+                    store.addRoutineMeal(MealEntry(
+                        name: name, kcal: kcal, protein: p, carbs: c, fat: f));
+                    Navigator.pop(ctx);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: FitRexColors.gold,
+                    foregroundColor: const Color(0xFF111317),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Rutine Kaydet +',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
