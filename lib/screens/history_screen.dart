@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../utils/date_utils_tr.dart';
 import '../utils/workout_validators.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
+import '../widgets/workout_detail_sheet.dart';
 
 class HistoryScreen extends StatefulWidget {
   final FitRexStore store;
@@ -197,7 +198,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         if (displayedWorkouts.isNotEmpty)
           ...displayedWorkouts.map((selected) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _openReadOnlyHistoryWorkout(context, selected),
+                  child: Card(
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
@@ -292,7 +296,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                 ),
-              ))
+              ),
+            ))
         else
           const Card(
             child: Padding(
@@ -304,6 +309,46 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  void _openReadOnlyHistoryWorkout(
+      BuildContext context, WorkoutHistoryDay selected) {
+    final exercises = selected.exercises.isNotEmpty
+        ? selected.exercises.map((ex) {
+            final unit = ex.isTimeBased ? 'sn' : 'tkr';
+            return WorkoutDetailExerciseItem(
+              name: ex.name,
+              subtitle: ex.region,
+              setLines: List.generate(ex.sets.length, (idx) {
+                final s = ex.sets[idx];
+                final kgStr = s.kg > 0
+                    ? '${s.kg % 1 == 0 ? s.kg.toInt() : s.kg} kg × '
+                    : '';
+                return '${idx + 1}. Set · $kgStr${s.reps} $unit';
+              }),
+            );
+          }).toList()
+        : selected.items
+            .map((it) => WorkoutDetailExerciseItem(
+                  name: it.name,
+                  subtitle: it.detail,
+                  note: it.note,
+                ))
+            .toList();
+
+    showWorkoutReadOnlyView(
+      context,
+      title: selected.title,
+      subtitle: selected.dateKey,
+      stats: [
+        WorkoutDetailStat(label: 'Hareket', value: '${selected.items.length}'),
+        WorkoutDetailStat(
+            label: 'Volume', value: selected.volume, highlight: true),
+        WorkoutDetailStat(label: 'Süre', value: selected.duration),
+      ],
+      exercises: exercises,
+      onEdit: () => _openEditHistorySheet(context, selected),
     );
   }
 

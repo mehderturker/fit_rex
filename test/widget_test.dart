@@ -430,4 +430,49 @@ void main() {
       'romanian_deadlift',
     );
   });
+
+  testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kalori'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kahvaltı · Yulaf, yoğurt ve muz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Düzenle'), findsOneWidget);
+    expect(find.text('Sil'), findsOneWidget);
+
+    await tester.tap(find.text('Düzenle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Öğünü Düzenle'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(1), '500');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('500 kcal'), findsOneWidget);
+  });
+
+  testWidgets('Saved workout tap opens read-only view with pinned Düzenle button',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Antrenman'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('hareket').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kayıtlı Antrenman Programı'), findsOneWidget);
+    expect(find.text('Düzenle'), findsOneWidget);
+    expect(find.text('Set Ekle'), findsNothing);
+
+    await tester.tap(find.text('Düzenle'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROGRAMI DÜZENLE'), findsOneWidget);
+  });
 }
