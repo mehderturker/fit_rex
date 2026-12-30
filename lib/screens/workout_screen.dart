@@ -3,6 +3,7 @@ import '../models/fit_rex_models.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_validators.dart';
+import '../widgets/exercise_animation_view.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
 import 'regions_screen.dart';
 
@@ -402,10 +403,31 @@ class WorkoutScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(ex.name,
-                          style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(ex.name,
+                                style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                          IconButton(
+                            tooltip: 'Nasıl Yapılır?',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => showExerciseDemoSheet(
+                              context,
+                              name: ex.name,
+                              region: ex.region,
+                              meta: ex.meta,
+                            ),
+                            icon: const Icon(
+                              Icons.play_circle_outline_rounded,
+                              color: FitRexColors.gold,
+                              size: 21,
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       ...List.generate(ex.sets.length, (si) {
                         final s = ex.sets[si];
