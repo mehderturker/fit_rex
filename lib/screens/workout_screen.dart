@@ -416,21 +416,22 @@ class WorkoutScreen extends StatelessWidget {
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w800)),
                           ),
-                          IconButton(
-                            tooltip: 'Nasıl Yapılır?',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () => showExerciseDemoSheet(
-                              context,
-                              name: ex.name,
-                              region: ex.region,
-                              meta: ex.meta,
+                          if (hasExactExerciseAnimation(ex.name))
+                            IconButton(
+                              tooltip: 'Nasıl Yapılır?',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => showExerciseDemoSheet(
+                                context,
+                                name: ex.name,
+                                region: ex.region,
+                                meta: ex.meta,
+                              ),
+                              icon: const Icon(
+                                Icons.play_circle_outline_rounded,
+                                color: FitRexColors.gold,
+                                size: 21,
+                              ),
                             ),
-                            icon: const Icon(
-                              Icons.play_circle_outline_rounded,
-                              color: FitRexColors.gold,
-                              size: 21,
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 8),

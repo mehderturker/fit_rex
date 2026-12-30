@@ -602,9 +602,11 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
   }
 
   Widget _buildRegionDetail(BodyRegion region) {
-    final exercises = _advancedMode
-        ? region.exercises
-        : widget.store.exercisesForRegion(region.id);
+    final exercises = List<RegionExercise>.from(
+      _advancedMode
+          ? region.exercises
+          : widget.store.exercisesForRegion(region.id),
+    )..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -687,19 +689,21 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: 'Nasıl Yapılır?',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => showExerciseDemoSheet(
-                      context,
-                      name: ex.name,
-                      region: region.name,
-                      meta: '${region.name} · ${ex.equipment}',
+                  if (hasExactExerciseAnimation(ex.name)) ...[
+                    const SizedBox(width: 4),
+                    IconButton(
+                      tooltip: 'Nasıl Yapılır?',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => showExerciseDemoSheet(
+                        context,
+                        name: ex.name,
+                        region: region.name,
+                        meta: '${region.name} · ${ex.equipment}',
+                      ),
+                      icon: const Icon(Icons.play_circle_outline_rounded,
+                          color: FitRexColors.gold, size: 22),
                     ),
-                    icon: const Icon(Icons.play_circle_outline_rounded,
-                        color: FitRexColors.gold, size: 22),
-                  ),
+                  ],
                   if (!widget.isBrowseOnly) ...[
                     const SizedBox(width: 4),
                     ElevatedButton(
@@ -798,12 +802,14 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                 Text(ex.name,
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                ExerciseAnimationView(
-                  exerciseName: ex.name,
-                  region: region.name,
-                  height: 118,
-                ),
+                if (hasExactExerciseAnimation(ex.name)) ...[
+                  const SizedBox(height: 10),
+                  ExerciseAnimationView(
+                    exerciseName: ex.name,
+                    region: region.name,
+                    height: 118,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Row(
                   children: [

@@ -831,44 +831,91 @@ const Map<ExerciseMotionType, String> kCustomMotionMediaSlugs = {
 };
 
 const Map<String, String> kCustomExerciseMediaSlugs = {
+  // Chest
+  'barbell bench press': 'barbell_bench_press',
   'flat dumbbell press': 'dumbbell_bench_press',
   'dumbbell bench press': 'dumbbell_bench_press',
-  'seated dumbbell shoulder press': 'dumbbell_shoulder_press',
-  'dumbbell shoulder press': 'dumbbell_shoulder_press',
-  'arnold press': 'dumbbell_shoulder_press',
-  'barbell biceps curl': 'barbell_biceps_curl',
-  'barbell curl': 'barbell_biceps_curl',
-  'cable biceps curl': 'cable_biceps_curl',
-  'high cable curl': 'cable_biceps_curl',
-  'preacher cable curl': 'cable_biceps_curl',
-  'bayesian cable curl': 'cable_biceps_curl',
-  'dumbbell bent-over row': 'dumbbell_bent_over_row',
-  'chest-supported dumbbell row': 'dumbbell_bent_over_row',
-  'dumbbell row': 'dumbbell_bent_over_row',
-  'cable crossover': 'cable_crossover',
-  'high-to-low cable crossover': 'cable_crossover',
-  'low-to-high cable fly': 'cable_crossover',
-  'incline cable fly': 'cable_crossover',
-  'dumbbell goblet squat': 'goblet_squat',
-  'goblet squat': 'goblet_squat',
   'chest press machine': 'machine_chest_press',
   'machine chest press': 'machine_chest_press',
   'incline machine chest press': 'machine_chest_press',
   'decline machine chest press': 'machine_chest_press',
   'plate-loaded iso-lateral chest press': 'machine_chest_press',
-  'plate-loaded iso-lateral incline press': 'machine_chest_press',
+  'incline barbell bench press': 'incline_press',
+  'smith machine incline bench press': 'incline_press',
+  'dumbbell fly': 'chest_fly',
+  'incline dumbbell flyes': 'chest_fly',
+  'decline dumbbell flyes': 'chest_fly',
+  'cable crossover': 'cable_crossover',
+  'high-to-low cable crossover': 'cable_crossover',
+  'low-to-high cable fly': 'cable_crossover',
+  'incline cable fly': 'cable_crossover',
+  'push-up': 'push_up',
+  'chest dips': 'dips',
+  'weighted chest dips': 'dips',
+  'triceps dips': 'dips',
+  'weighted triceps dips': 'dips',
+  // Legs
+  'barbell back squat': 'squat',
+  'barbell box squat': 'squat',
+  'dumbbell goblet squat': 'goblet_squat',
+  'goblet squat': 'goblet_squat',
+  'deadlift': 'deadlift',
+  'sumo deadlift': 'deadlift',
+  'rack pull': 'deadlift',
   'romanian deadlift (rdl)': 'romanian_deadlift',
   'romanian deadlift': 'romanian_deadlift',
-  'dumbbell romanian deadlift': 'romanian_deadlift',
-  'single-leg dumbbell romanian deadlift': 'romanian_deadlift',
-  'smith machine romanian deadlift': 'romanian_deadlift',
   'stiff-legged deadlift': 'romanian_deadlift',
+  'walking dumbbell lunge': 'lunge',
+  'dumbbell reverse lunge': 'lunge',
+  'leg extension': 'leg_extension',
+  'single-leg extension': 'leg_extension',
+  'seated leg curl': 'leg_curl',
+  'standing calf raise': 'calf_raise',
+  'hip thrust': 'hip_thrust',
+  'barbell glute bridge': 'hip_thrust',
+  // Back
+  'barbell bent-over row': 'bent_over_row',
+  'pendlay row': 'bent_over_row',
+  'dumbbell bent-over row': 'dumbbell_bent_over_row',
+  'chest-supported dumbbell row': 'dumbbell_bent_over_row',
+  'dumbbell row': 'dumbbell_bent_over_row',
+  'lat pulldown': 'lat_pulldown',
+  'close-grip lat pulldown': 'lat_pulldown',
+  'pull-up': 'pull_up',
+  'weighted pull-up': 'pull_up',
+  'seated cable row': 'seated_row',
+  // Shoulders
+  'overhead barbell press (ohp)': 'overhead_press',
+  'push press': 'overhead_press',
+  'seated dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'dumbbell lateral raise': 'lateral_raise',
+  'dumbbell front raise': 'front_raise',
+  // Arms
+  'dumbbell biceps curl': 'biceps_curl',
+  'barbell biceps curl': 'barbell_biceps_curl',
+  'barbell curl': 'barbell_biceps_curl',
+  'cable biceps curl': 'cable_biceps_curl',
+  'high cable curl': 'cable_biceps_curl',
+  'cable triceps pushdown': 'triceps_pushdown',
+  'cable rope triceps pushdown': 'triceps_pushdown',
+  'v-bar triceps pushdown': 'triceps_pushdown',
+  'ez-bar skull crusher': 'skull_crusher',
+  'incline ez-bar skull crusher': 'skull_crusher',
+  // Core
+  'plank': 'plank',
+  'weighted plank': 'plank',
+  'crunch': 'crunch',
+  'weighted crunch': 'crunch',
+  'hanging leg raise': 'leg_raise',
+  'hanging knee raise': 'leg_raise',
 };
 
+bool hasExactExerciseAnimation(String exerciseName) =>
+    kCustomExerciseMediaSlugs.containsKey(exerciseName.trim().toLowerCase());
+
 String? resolveCustomMediaSlug(String exerciseName, ExerciseMotionType motion) {
-  final exact = kCustomExerciseMediaSlugs[exerciseName.trim().toLowerCase()];
-  if (exact != null) return exact;
-  return kCustomMotionMediaSlugs[motion];
+  return kCustomExerciseMediaSlugs[exerciseName.trim().toLowerCase()];
 }
 
 class ExerciseAnimationView extends StatefulWidget {
