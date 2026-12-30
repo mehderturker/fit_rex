@@ -957,6 +957,76 @@ class FitRexStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateRoutineMealAt(int index, MealEntry updated) {
+    if (index < 0 || index >= routineMeals.length) return;
+    routineMeals[index] = updated;
+    _save();
+    notifyListeners();
+  }
+
+  void cycleSetType(int exIndex, int setIndex) {
+    if (exIndex < 0 || exIndex >= exercises.length) return;
+    final sets = exercises[exIndex].sets;
+    if (setIndex < 0 || setIndex >= sets.length) return;
+    const order = ['normal', 'warmup', 'drop', 'failure'];
+    final cur = order.indexOf(sets[setIndex].setType);
+    sets[setIndex].setType = order[(cur + 1) % order.length];
+    _save();
+    notifyListeners();
+  }
+
+  void updateExerciseNote(int exIndex, String note) {
+    if (exIndex < 0 || exIndex >= exercises.length) return;
+    exercises[exIndex].note = note.trim();
+    _save();
+    notifyListeners();
+  }
+
+  ExerciseRecord? recordForExercise(String exerciseName) {
+    final target = exerciseName.trim().toLowerCase();
+    double maxKg = 0;
+    int repsAtMax = 0;
+    double best1RM = 0;
+    int totalSets = 0;
+    String lastDate = '';
+
+    for (final day in historyList) {
+      for (final ex in day.exercises) {
+        if (ex.name.trim().toLowerCase() != target) continue;
+        for (final s in ex.sets) {
+          totalSets++;
+          if (s.kg > maxKg || (s.kg == maxKg && s.reps > repsAtMax)) {
+            maxKg = s.kg;
+            repsAtMax = s.reps;
+          }
+          if (s.kg > 0) {
+            final est = s.reps <= 1 ? s.kg : s.kg * (1 + s.reps / 30.0);
+            if (est > best1RM) best1RM = est;
+          }
+        }
+        if (lastDate.isEmpty || day.dateKey.compareTo(lastDate) > 0) {
+          lastDate = day.dateKey;
+        }
+      }
+    }
+    if (totalSets == 0) return null;
+    return ExerciseRecord(
+      exerciseName: exerciseName,
+      maxKg: maxKg,
+      repsAtMaxKg: repsAtMax,
+      bestEstimated1RM: best1RM,
+      totalSets: totalSets,
+      lastDateKey: lastDate,
+    );
+  }
+
+  bool isNewPrSet(String exerciseName, WorkoutSet s) {
+    if (!s.done || s.kg <= 0) return false;
+    final rec = recordForExercise(exerciseName);
+    if (rec == null) return true;
+    return s.kg > rec.maxKg || (s.kg == rec.maxKg && s.reps > rec.repsAtMaxKg);
+  }
+
   void _upsertCalorieHistory(CalorieHistoryDay entry) {
     calorieHistory.removeWhere((d) => d.dateKey == entry.dateKey);
     calorieHistory.add(entry);
