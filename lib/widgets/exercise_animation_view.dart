@@ -823,11 +823,53 @@ const Map<ExerciseMotionType, String> kCustomMotionMediaSlugs = {
   ExerciseMotionType.lunge: 'lunge',
   ExerciseMotionType.hipThrust: 'hip_thrust',
   ExerciseMotionType.legExtension: 'leg_extension',
+  ExerciseMotionType.legCurl: 'leg_curl',
   ExerciseMotionType.calfRaise: 'calf_raise',
   ExerciseMotionType.plank: 'plank',
   ExerciseMotionType.crunch: 'crunch',
   ExerciseMotionType.legRaise: 'leg_raise',
 };
+
+const Map<String, String> kCustomExerciseMediaSlugs = {
+  'flat dumbbell press': 'dumbbell_bench_press',
+  'dumbbell bench press': 'dumbbell_bench_press',
+  'seated dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'arnold press': 'dumbbell_shoulder_press',
+  'barbell biceps curl': 'barbell_biceps_curl',
+  'barbell curl': 'barbell_biceps_curl',
+  'cable biceps curl': 'cable_biceps_curl',
+  'high cable curl': 'cable_biceps_curl',
+  'preacher cable curl': 'cable_biceps_curl',
+  'bayesian cable curl': 'cable_biceps_curl',
+  'dumbbell bent-over row': 'dumbbell_bent_over_row',
+  'chest-supported dumbbell row': 'dumbbell_bent_over_row',
+  'dumbbell row': 'dumbbell_bent_over_row',
+  'cable crossover': 'cable_crossover',
+  'high-to-low cable crossover': 'cable_crossover',
+  'low-to-high cable fly': 'cable_crossover',
+  'incline cable fly': 'cable_crossover',
+  'dumbbell goblet squat': 'goblet_squat',
+  'goblet squat': 'goblet_squat',
+  'chest press machine': 'machine_chest_press',
+  'machine chest press': 'machine_chest_press',
+  'incline machine chest press': 'machine_chest_press',
+  'decline machine chest press': 'machine_chest_press',
+  'plate-loaded iso-lateral chest press': 'machine_chest_press',
+  'plate-loaded iso-lateral incline press': 'machine_chest_press',
+  'romanian deadlift (rdl)': 'romanian_deadlift',
+  'romanian deadlift': 'romanian_deadlift',
+  'dumbbell romanian deadlift': 'romanian_deadlift',
+  'single-leg dumbbell romanian deadlift': 'romanian_deadlift',
+  'smith machine romanian deadlift': 'romanian_deadlift',
+  'stiff-legged deadlift': 'romanian_deadlift',
+};
+
+String? resolveCustomMediaSlug(String exerciseName, ExerciseMotionType motion) {
+  final exact = kCustomExerciseMediaSlugs[exerciseName.trim().toLowerCase()];
+  if (exact != null) return exact;
+  return kCustomMotionMediaSlugs[motion];
+}
 
 class ExerciseAnimationView extends StatefulWidget {
   final String exerciseName;
@@ -867,7 +909,7 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
   }
 
   Widget _buildVisual(ExerciseMotionSpec spec) {
-    final slug = kCustomMotionMediaSlugs[spec.motion];
+    final slug = resolveCustomMediaSlug(widget.exerciseName, spec.motion);
     final vectorFallback = AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) {
