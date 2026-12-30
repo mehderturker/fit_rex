@@ -799,6 +799,13 @@ ExerciseMotionSpec _classifyRaw(String name, String region) {
   );
 }
 
+const String _kMediaBaseUrl =
+    'https://raw.githubusercontent.com/mehderturker/fit_rex/develop/media/exercises';
+
+const Map<String, String> kCustomExerciseMediaSlugs = {
+  'Barbell Bench Press': 'barbell_bench_press',
+};
+
 class ExerciseAnimationView extends StatefulWidget {
   final String exerciseName;
   final String region;
@@ -836,6 +843,28 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
     super.dispose();
   }
 
+  Widget _buildVisual(ExerciseMotionSpec spec) {
+    final slug = kCustomExerciseMediaSlugs[widget.exerciseName];
+    final vectorFallback = AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, _) {
+        final t = Curves.easeInOut.transform(_ctrl.value);
+        return CustomPaint(
+          painter: _ExerciseVectorPainter(spec: spec, t: t),
+        );
+      },
+    );
+
+    if (slug == null) return vectorFallback;
+
+    return _TwoFrameNetworkPlayer(
+      startUrl: '$_kMediaBaseUrl/${slug}_start.webp',
+      peakUrl: '$_kMediaBaseUrl/${slug}_peak.webp',
+      controller: _ctrl,
+      fallback: vectorFallback,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final spec = classifyExerciseMotion(widget.exerciseName, widget.region);
@@ -853,14 +882,11 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
           SizedBox(
             height: widget.height,
             width: double.infinity,
-            child: AnimatedBuilder(
-              animation: _ctrl,
-              builder: (_, _) {
-                final t = Curves.easeInOut.transform(_ctrl.value);
-                return CustomPaint(
-                  painter: _ExerciseVectorPainter(spec: spec, t: t),
-                );
-              },
+            child: ClipRRect(
+              borderRadius: widget.showCaption
+                  ? const BorderRadius.vertical(top: Radius.circular(13))
+                  : BorderRadius.circular(13),
+              child: _buildVisual(spec),
             ),
           ),
           if (widget.showCaption)
@@ -1996,6 +2022,67 @@ class _ExerciseVectorPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ExerciseVectorPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.spec.motion != spec.motion;
+}
+
+class _TwoFrameNetworkPlayer extends StatefulWidget {
+  final String startUrl;
+  final String peakUrl;
+  final AnimationController controller;
+  final Widget fallback;
+
+  const _TwoFrameNetworkPlayer({
+    required this.startUrl,
+    required this.peakUrl,
+    required this.controller,
+    required this.fallback,
+  });
+
+  @override
+  State<_TwoFrameNetworkPlayer> createState() => _TwoFrameNetworkPlayerState();
+}
+
+class _TwoFrameNetworkPlayerState extends State<_TwoFrameNetworkPlayer> {
+  bool _hasError = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) return widget.fallback;
+
+    return Container(
+      color: const Color(0xFF111317),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            widget.startUrl,
+            fit: BoxFit.contain,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) {
+              if (!_hasError) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() => _hasError = true);
+                });
+              }
+              return widget.fallback;
+            },
+          ),
+          AnimatedBuilder(
+            animation: widget.controller,
+            builder: (_, child) {
+              final t = Curves.easeInOut.transform(widget.controller.value);
+              return Opacity(opacity: t, child: child);
+            },
+            child: Image.network(
+              widget.peakUrl,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ActivationLegendChip extends StatelessWidget {
