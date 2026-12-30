@@ -39,13 +39,37 @@ enum _MuscleZone {
   core,
 }
 
-enum _EquipType {
-  barbell,
-  dumbbell,
-  cable,
-  machine,
-  bodyweight,
-  pullupBar,
+enum MuscleTier {
+  none,
+  stabilizer,
+  secondary,
+  primary,
+}
+
+enum _BodySegment {
+  upperTorso,
+  lowerTorso,
+  shoulderCap,
+  upperArm,
+  forearm,
+  thigh,
+  calf,
+}
+
+class MuscleActivation {
+  final List<String> primary;
+  final List<String> secondary;
+  final List<String> stabilizer;
+  final Map<_BodySegment, MuscleTier> segments;
+
+  const MuscleActivation({
+    required this.primary,
+    this.secondary = const [],
+    this.stabilizer = const [],
+    required this.segments,
+  });
+
+  MuscleTier tierFor(_BodySegment seg) => segments[seg] ?? MuscleTier.none;
 }
 
 class ExerciseMotionSpec {
@@ -53,12 +77,14 @@ class ExerciseMotionSpec {
   final _MuscleZone zone;
   final _EquipType equip;
   final String formTip;
+  final MuscleActivation activation;
 
   const ExerciseMotionSpec({
     required this.motion,
     required this.zone,
     required this.equip,
     required this.formTip,
+    this.activation = const MuscleActivation(primary: [], segments: {}),
   });
 
   String get equipLabel {
@@ -98,7 +124,304 @@ class ExerciseMotionSpec {
   }
 }
 
+enum _EquipType {
+  barbell,
+  dumbbell,
+  cable,
+  machine,
+  bodyweight,
+  pullupBar,
+}
+
 ExerciseMotionSpec classifyExerciseMotion(String name, String region) {
+  final spec = _classifyRaw(name, region);
+  return ExerciseMotionSpec(
+    motion: spec.motion,
+    zone: spec.zone,
+    equip: spec.equip,
+    formTip: spec.formTip,
+    activation: _activationFor(spec.motion, spec.zone, name),
+  );
+}
+
+MuscleActivation _activationFor(
+  ExerciseMotionType motion,
+  _MuscleZone zone,
+  String name,
+) {
+  final n = name.toLowerCase();
+  switch (motion) {
+    case ExerciseMotionType.benchPress:
+    case ExerciseMotionType.pushUp:
+      return const MuscleActivation(
+        primary: ['Göğüs'],
+        secondary: ['Ön Omuz', 'Arka Kol'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.inclinePress:
+      return const MuscleActivation(
+        primary: ['Üst Göğüs'],
+        secondary: ['Ön Omuz', 'Arka Kol'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.chestFly:
+      if (zone == _MuscleZone.shoulders || n.contains('reverse')) {
+        return const MuscleActivation(
+          primary: ['Arka Omuz'],
+          secondary: ['Orta Sırt'],
+          stabilizer: ['Karın'],
+          segments: {
+            _BodySegment.shoulderCap: MuscleTier.primary,
+            _BodySegment.upperTorso: MuscleTier.secondary,
+            _BodySegment.lowerTorso: MuscleTier.stabilizer,
+          },
+        );
+      }
+      return const MuscleActivation(
+        primary: ['Göğüs'],
+        secondary: ['Ön Omuz'],
+        stabilizer: ['Ön Kol (Biceps)', 'Karın'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.upperArm: MuscleTier.stabilizer,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.dips:
+      if (zone == _MuscleZone.triceps) {
+        return const MuscleActivation(
+          primary: ['Arka Kol (Triceps)'],
+          secondary: ['Ön Omuz', 'Alt Göğüs'],
+          stabilizer: ['Karın'],
+          segments: {
+            _BodySegment.upperArm: MuscleTier.primary,
+            _BodySegment.shoulderCap: MuscleTier.secondary,
+            _BodySegment.upperTorso: MuscleTier.secondary,
+            _BodySegment.lowerTorso: MuscleTier.stabilizer,
+          },
+        );
+      }
+      return const MuscleActivation(
+        primary: ['Alt Göğüs'],
+        secondary: ['Arka Kol', 'Ön Omuz'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.squat:
+      return const MuscleActivation(
+        primary: ['Ön Bacak', 'Kalça'],
+        secondary: ['Arka Bacak', 'Alt Sırt'],
+        stabilizer: ['Karın', 'Baldır'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.secondary,
+          _BodySegment.calf: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.deadlift:
+      return const MuscleActivation(
+        primary: ['Arka Bacak', 'Kalça', 'Alt Sırt'],
+        secondary: ['Üst Sırt', 'Ön Bacak'],
+        stabilizer: ['Karın', 'Ön Kol (Kavrama)'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.primary,
+          _BodySegment.upperTorso: MuscleTier.secondary,
+          _BodySegment.forearm: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.lunge:
+      return const MuscleActivation(
+        primary: ['Ön Bacak', 'Kalça'],
+        secondary: ['Arka Bacak'],
+        stabilizer: ['Karın', 'Baldır'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+          _BodySegment.calf: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.hipThrust:
+      return const MuscleActivation(
+        primary: ['Kalça'],
+        secondary: ['Arka Bacak'],
+        stabilizer: ['Karın', 'Ön Bacak'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.legExtension:
+      return const MuscleActivation(
+        primary: ['Ön Bacak (Quadriceps)'],
+        secondary: [],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.legCurl:
+      return const MuscleActivation(
+        primary: ['Arka Bacak (Hamstrings)'],
+        secondary: ['Baldır'],
+        stabilizer: ['Kalça'],
+        segments: {
+          _BodySegment.thigh: MuscleTier.primary,
+          _BodySegment.calf: MuscleTier.secondary,
+        },
+      );
+    case ExerciseMotionType.calfRaise:
+      return const MuscleActivation(
+        primary: ['Baldır'],
+        secondary: [],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.calf: MuscleTier.primary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.bentOverRow:
+      return const MuscleActivation(
+        primary: ['Orta & Geniş Sırt'],
+        secondary: ['Ön Kol (Biceps)', 'Arka Omuz'],
+        stabilizer: ['Alt Sırt', 'Karın', 'Arka Bacak'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+          _BodySegment.thigh: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.latPulldown:
+    case ExerciseMotionType.pullUp:
+      return const MuscleActivation(
+        primary: ['Geniş Sırt (Latissimus)'],
+        secondary: ['Ön Kol (Biceps)', 'Arka Omuz'],
+        stabilizer: ['Karın', 'Ön Kol (Kavrama)'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.forearm: MuscleTier.stabilizer,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.seatedRow:
+      return const MuscleActivation(
+        primary: ['Orta Sırt'],
+        secondary: ['Ön Kol (Biceps)', 'Arka Omuz'],
+        stabilizer: ['Alt Sırt', 'Karın'],
+        segments: {
+          _BodySegment.upperTorso: MuscleTier.primary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.overheadPress:
+      return const MuscleActivation(
+        primary: ['Ön & Yan Omuz'],
+        secondary: ['Arka Kol (Triceps)', 'Üst Göğüs'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.shoulderCap: MuscleTier.primary,
+          _BodySegment.upperArm: MuscleTier.secondary,
+          _BodySegment.upperTorso: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.lateralRaise:
+      return const MuscleActivation(
+        primary: ['Yan Omuz'],
+        secondary: ['Üst Trapez'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.shoulderCap: MuscleTier.primary,
+          _BodySegment.upperTorso: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.frontRaise:
+      return const MuscleActivation(
+        primary: ['Ön Omuz'],
+        secondary: ['Üst Göğüs', 'Yan Omuz'],
+        stabilizer: ['Karın'],
+        segments: {
+          _BodySegment.shoulderCap: MuscleTier.primary,
+          _BodySegment.upperTorso: MuscleTier.secondary,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.bicepsCurl:
+      return const MuscleActivation(
+        primary: ['Ön Kol (Biceps)'],
+        secondary: ['Ön Kol (Brachioradialis)'],
+        stabilizer: ['Ön Omuz', 'Karın'],
+        segments: {
+          _BodySegment.upperArm: MuscleTier.primary,
+          _BodySegment.forearm: MuscleTier.secondary,
+          _BodySegment.shoulderCap: MuscleTier.stabilizer,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.tricepsPushdown:
+    case ExerciseMotionType.skullCrusher:
+      return const MuscleActivation(
+        primary: ['Arka Kol (Triceps)'],
+        secondary: [],
+        stabilizer: ['Ön Omuz', 'Karın'],
+        segments: {
+          _BodySegment.upperArm: MuscleTier.primary,
+          _BodySegment.shoulderCap: MuscleTier.stabilizer,
+          _BodySegment.lowerTorso: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.plank:
+      return const MuscleActivation(
+        primary: ['Karın & Core'],
+        secondary: ['Ön Omuz', 'Kalça'],
+        stabilizer: ['Ön Bacak', 'Alt Sırt'],
+        segments: {
+          _BodySegment.lowerTorso: MuscleTier.primary,
+          _BodySegment.shoulderCap: MuscleTier.secondary,
+          _BodySegment.thigh: MuscleTier.stabilizer,
+        },
+      );
+    case ExerciseMotionType.crunch:
+    case ExerciseMotionType.legRaise:
+      return const MuscleActivation(
+        primary: ['Karın (Rectus Abdominis)'],
+        secondary: ['Kalça Fleksörleri'],
+        stabilizer: ['Alt Sırt'],
+        segments: {
+          _BodySegment.lowerTorso: MuscleTier.primary,
+          _BodySegment.thigh: MuscleTier.secondary,
+        },
+      );
+  }
+}
+
+ExerciseMotionSpec _classifyRaw(String name, String region) {
   final n = name.toLowerCase();
   final r = region.toLowerCase();
 
@@ -542,39 +865,44 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
           if (widget.showCaption)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: const BoxDecoration(
                 color: FitRexColors.cardAlt,
                 borderRadius:
                     BorderRadius.vertical(bottom: Radius.circular(13)),
                 border: Border(top: BorderSide(color: FitRexColors.border)),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: FitRexColors.gold.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      spec.zoneLabel,
-                      style: const TextStyle(
-                        color: FitRexColors.gold,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      _ActivationLegendChip(
+                        color: const Color(0xFFEF4444),
+                        label: 'Ana: ${spec.activation.primary.join(', ')}',
                       ),
-                    ),
+                      if (spec.activation.secondary.isNotEmpty)
+                        _ActivationLegendChip(
+                          color: const Color(0xFFF59E0B),
+                          label:
+                              'Yardımcı: ${spec.activation.secondary.join(', ')}',
+                        ),
+                      if (spec.activation.stabilizer.isNotEmpty)
+                        _ActivationLegendChip(
+                          color: const Color(0xFFFACC15).withValues(alpha: 0.7),
+                          label:
+                              'Minimal: ${spec.activation.stabilizer.join(', ')}',
+                        ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      spec.formTip,
-                      style: const TextStyle(
-                        color: FitRexColors.muted,
-                        fontSize: 11.5,
-                      ),
+                  const SizedBox(height: 5),
+                  Text(
+                    spec.formTip,
+                    style: const TextStyle(
+                      color: FitRexColors.muted,
+                      fontSize: 11.5,
                     ),
                   ),
                 ],
@@ -721,21 +1049,39 @@ class _ExerciseVectorPainter extends CustomPainter {
     // Draw bench / pull-up bar / cable tower behind athlete
     _drawProp(canvas, size, pose, p);
 
-    final bodyPaint = Paint()
-      ..color = const Color(0xFFD1D5DB)
-      ..strokeWidth = 7.5
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
+    Paint paintFor(_BodySegment seg) {
+      final tier = spec.activation.tierFor(seg);
+      switch (tier) {
+        case MuscleTier.primary:
+          return Paint()
+            ..color = const Color(0xFFEF4444)
+            ..strokeWidth = 9.0
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke;
+        case MuscleTier.secondary:
+          return Paint()
+            ..color = const Color(0xFFF59E0B)
+            ..strokeWidth = 8.2
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke;
+        case MuscleTier.stabilizer:
+          return Paint()
+            ..color = const Color(0xFFFACC15).withValues(alpha: 0.65)
+            ..strokeWidth = 7.8
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke;
+        case MuscleTier.none:
+          return Paint()
+            ..color = const Color(0xFFD1D5DB)
+            ..strokeWidth = 7.2
+            ..strokeCap = StrokeCap.round
+            ..style = PaintingStyle.stroke;
+      }
+    }
 
     final mutedLimbPaint = Paint()
       ..color = const Color(0xFF6B7280)
       ..strokeWidth = 6.5
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
-    final highlightPaint = Paint()
-      ..color = FitRexColors.gold
-      ..strokeWidth = 8.5
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
 
@@ -745,32 +1091,32 @@ class _ExerciseVectorPainter extends CustomPainter {
       canvas.drawLine(p(pose.farKnee!), p(pose.farAnkle!), mutedLimbPaint);
     }
 
-    // Legs
-    final legPaint =
-        spec.zone == _MuscleZone.legs ? highlightPaint : bodyPaint;
-    canvas.drawLine(p(pose.hip), p(pose.knee), legPaint);
-    canvas.drawLine(p(pose.knee), p(pose.ankle), legPaint);
+    // Thigh & Calf
+    canvas.drawLine(p(pose.hip), p(pose.knee), paintFor(_BodySegment.thigh));
+    canvas.drawLine(p(pose.knee), p(pose.ankle), paintFor(_BodySegment.calf));
 
-    // Torso
-    final torsoPaint = (spec.zone == _MuscleZone.chest ||
-            spec.zone == _MuscleZone.back ||
-            spec.zone == _MuscleZone.core)
-        ? highlightPaint
-        : bodyPaint;
-    canvas.drawLine(p(pose.shoulder), p(pose.hip), torsoPaint);
+    // Upper Torso (Chest / Upper Back) & Lower Torso (Core / Lower Back)
+    final midTorso = Offset.lerp(pose.shoulder, pose.hip, 0.54)!;
+    canvas.drawLine(
+        p(pose.shoulder), p(midTorso), paintFor(_BodySegment.upperTorso));
+    canvas.drawLine(p(midTorso), p(pose.hip), paintFor(_BodySegment.lowerTorso));
 
-    // Arms
-    final upperArmPaint = (spec.zone == _MuscleZone.shoulders ||
-            spec.zone == _MuscleZone.biceps ||
-            spec.zone == _MuscleZone.triceps)
-        ? highlightPaint
-        : bodyPaint;
-    final forearmPaint = (spec.zone == _MuscleZone.biceps ||
-            spec.zone == _MuscleZone.triceps)
-        ? highlightPaint
-        : bodyPaint;
-    canvas.drawLine(p(pose.shoulder), p(pose.elbow), upperArmPaint);
-    canvas.drawLine(p(pose.elbow), p(pose.hand), forearmPaint);
+    // Upper Arm & Forearm
+    canvas.drawLine(
+        p(pose.shoulder), p(pose.elbow), paintFor(_BodySegment.upperArm));
+    canvas.drawLine(
+        p(pose.elbow), p(pose.hand), paintFor(_BodySegment.forearm));
+
+    // Shoulder Deltoid Cap highlight
+    final shoulderTier = spec.activation.tierFor(_BodySegment.shoulderCap);
+    if (shoulderTier != MuscleTier.none) {
+      final capColor = shoulderTier == MuscleTier.primary
+          ? const Color(0xFFEF4444)
+          : shoulderTier == MuscleTier.secondary
+              ? const Color(0xFFF59E0B)
+              : const Color(0xFFFACC15).withValues(alpha: 0.65);
+      canvas.drawCircle(p(pose.shoulder), 7.5, Paint()..color = capColor);
+    }
 
     // Head
     final headFill = Paint()..color = const Color(0xFFE5E7EB);
@@ -1463,4 +1809,37 @@ class _ExerciseVectorPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ExerciseVectorPainter oldDelegate) =>
       oldDelegate.t != t || oldDelegate.spec.motion != spec.motion;
+}
+
+class _ActivationLegendChip extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _ActivationLegendChip({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(
+            color: FitRexColors.text,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
 }
