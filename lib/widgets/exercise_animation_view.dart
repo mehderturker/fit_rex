@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -1049,78 +1050,139 @@ class _ExerciseVectorPainter extends CustomPainter {
     // Draw bench / pull-up bar / cable tower behind athlete
     _drawProp(canvas, size, pose, p);
 
-    Paint paintFor(_BodySegment seg) {
-      final tier = spec.activation.tierFor(seg);
-      switch (tier) {
-        case MuscleTier.primary:
-          return Paint()
-            ..color = const Color(0xFFEF4444)
-            ..strokeWidth = 9.0
-            ..strokeCap = StrokeCap.round
-            ..style = PaintingStyle.stroke;
-        case MuscleTier.secondary:
-          return Paint()
-            ..color = const Color(0xFFF59E0B)
-            ..strokeWidth = 8.2
-            ..strokeCap = StrokeCap.round
-            ..style = PaintingStyle.stroke;
-        case MuscleTier.stabilizer:
-          return Paint()
-            ..color = const Color(0xFFFACC15).withValues(alpha: 0.65)
-            ..strokeWidth = 7.8
-            ..strokeCap = StrokeCap.round
-            ..style = PaintingStyle.stroke;
-        case MuscleTier.none:
-          return Paint()
-            ..color = const Color(0xFFD1D5DB)
-            ..strokeWidth = 7.2
-            ..strokeCap = StrokeCap.round
-            ..style = PaintingStyle.stroke;
-      }
-    }
-
-    final mutedLimbPaint = Paint()
-      ..color = const Color(0xFF6B7280)
-      ..strokeWidth = 6.5
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-
     // Far leg if split stance (e.g. Lunge)
     if (pose.farKnee != null && pose.farAnkle != null) {
-      canvas.drawLine(p(pose.hip), p(pose.farKnee!), mutedLimbPaint);
-      canvas.drawLine(p(pose.farKnee!), p(pose.farAnkle!), mutedLimbPaint);
+      _drawMuscleBelly(
+        canvas,
+        p(pose.hip),
+        p(pose.farKnee!),
+        startRadius: 8.5,
+        midRadius: 10.5,
+        endRadius: 6.0,
+        tier: MuscleTier.none,
+        muted: true,
+      );
+      _drawMuscleBelly(
+        canvas,
+        p(pose.farKnee!),
+        p(pose.farAnkle!),
+        startRadius: 6.0,
+        midRadius: 7.5,
+        endRadius: 3.8,
+        tier: MuscleTier.none,
+        muted: true,
+      );
     }
 
-    // Thigh & Calf
-    canvas.drawLine(p(pose.hip), p(pose.knee), paintFor(_BodySegment.thigh));
-    canvas.drawLine(p(pose.knee), p(pose.ankle), paintFor(_BodySegment.calf));
+    // Thigh (Quadriceps / Hamstrings + Glute curve) & Calf
+    final thighTier = spec.activation.tierFor(_BodySegment.thigh);
+    final calfTier = spec.activation.tierFor(_BodySegment.calf);
+    _drawMuscleBelly(
+      canvas,
+      p(pose.hip),
+      p(pose.knee),
+      startRadius: 10.0,
+      midRadius: 11.8,
+      endRadius: 6.4,
+      tier: thighTier,
+    );
+    _drawMuscleBelly(
+      canvas,
+      p(pose.knee),
+      p(pose.ankle),
+      startRadius: 6.2,
+      midRadius: 8.2,
+      endRadius: 4.0,
+      tier: calfTier,
+    );
+    // Foot silhouette
+    final anklePx = p(pose.ankle);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(anklePx.dx - 4, anklePx.dy - 2, 16, 6),
+        const Radius.circular(3),
+      ),
+      Paint()..color = const Color(0xFF4B5563),
+    );
 
-    // Upper Torso (Chest / Upper Back) & Lower Torso (Core / Lower Back)
-    final midTorso = Offset.lerp(pose.shoulder, pose.hip, 0.54)!;
-    canvas.drawLine(
-        p(pose.shoulder), p(midTorso), paintFor(_BodySegment.upperTorso));
-    canvas.drawLine(p(midTorso), p(pose.hip), paintFor(_BodySegment.lowerTorso));
+    // Sculpted Torso (Upper Torso: Chest / Lats + Lower Torso: Core / Abs)
+    final shoulderPx = p(pose.shoulder);
+    final hipPx = p(pose.hip);
+    final midTorsoPx = Offset.lerp(shoulderPx, hipPx, 0.54)!;
+    final upperTorsoTier = spec.activation.tierFor(_BodySegment.upperTorso);
+    final lowerTorsoTier = spec.activation.tierFor(_BodySegment.lowerTorso);
 
-    // Upper Arm & Forearm
-    canvas.drawLine(
-        p(pose.shoulder), p(pose.elbow), paintFor(_BodySegment.upperArm));
-    canvas.drawLine(
-        p(pose.elbow), p(pose.hand), paintFor(_BodySegment.forearm));
+    _drawMuscleBelly(
+      canvas,
+      midTorsoPx,
+      hipPx,
+      startRadius: 10.5,
+      midRadius: 10.0,
+      endRadius: 9.5,
+      tier: lowerTorsoTier,
+      isCoreAbs: true,
+    );
+    _drawMuscleBelly(
+      canvas,
+      shoulderPx,
+      midTorsoPx,
+      startRadius: 13.5,
+      midRadius: 13.8,
+      endRadius: 10.5,
+      tier: upperTorsoTier,
+    );
 
-    // Shoulder Deltoid Cap highlight
+    // Neck + Sculpted Head
+    final headPx = p(pose.head);
+    _drawMuscleBelly(
+      canvas,
+      shoulderPx,
+      headPx,
+      startRadius: 5.2,
+      midRadius: 4.6,
+      endRadius: 4.4,
+      tier: MuscleTier.none,
+    );
+    final headR = size.height * 0.068;
+    canvas.drawCircle(
+      headPx,
+      headR,
+      Paint()..color = const Color(0xFF4B5563),
+    );
+    canvas.drawCircle(
+      headPx,
+      headR,
+      Paint()
+        ..color = const Color(0xFF9CA3AF)
+        ..strokeWidth = 1.4
+        ..style = PaintingStyle.stroke,
+    );
+
+    // Upper Arm (Biceps / Triceps) & Forearm
+    final upperArmTier = spec.activation.tierFor(_BodySegment.upperArm);
+    final forearmTier = spec.activation.tierFor(_BodySegment.forearm);
+    _drawMuscleBelly(
+      canvas,
+      shoulderPx,
+      p(pose.elbow),
+      startRadius: 7.2,
+      midRadius: 8.6,
+      endRadius: 5.4,
+      tier: upperArmTier,
+    );
+    _drawMuscleBelly(
+      canvas,
+      p(pose.elbow),
+      p(pose.hand),
+      startRadius: 5.4,
+      midRadius: 6.2,
+      endRadius: 3.6,
+      tier: forearmTier,
+    );
+
+    // Shoulder Deltoid Teardrop Cap
     final shoulderTier = spec.activation.tierFor(_BodySegment.shoulderCap);
-    if (shoulderTier != MuscleTier.none) {
-      final capColor = shoulderTier == MuscleTier.primary
-          ? const Color(0xFFEF4444)
-          : shoulderTier == MuscleTier.secondary
-              ? const Color(0xFFF59E0B)
-              : const Color(0xFFFACC15).withValues(alpha: 0.65);
-      canvas.drawCircle(p(pose.shoulder), 7.5, Paint()..color = capColor);
-    }
-
-    // Head
-    final headFill = Paint()..color = const Color(0xFFE5E7EB);
-    canvas.drawCircle(p(pose.head), size.height * 0.068, headFill);
+    _drawDeltoidCap(canvas, shoulderPx, p(pose.elbow), shoulderTier);
 
     // Equipment badge in top-left corner
     final textPainter = TextPainter(
@@ -1155,6 +1217,131 @@ class _ExerciseVectorPainter extends CustomPainter {
 
     // Equipment at hand
     _drawEquipmentAtHand(canvas, size, pose, p);
+  }
+
+  Color _fillForTier(MuscleTier tier, {bool muted = false}) {
+    if (muted) return const Color(0xFF2B313B);
+    switch (tier) {
+      case MuscleTier.primary:
+        return const Color(0xFFDC2626);
+      case MuscleTier.secondary:
+        return const Color(0xFFEA580C);
+      case MuscleTier.stabilizer:
+        return const Color(0xFFCA8A04).withValues(alpha: 0.72);
+      case MuscleTier.none:
+        return const Color(0xFF374151);
+    }
+  }
+
+  Color _rimForTier(MuscleTier tier, {bool muted = false}) {
+    if (muted) return const Color(0xFF4B5563);
+    switch (tier) {
+      case MuscleTier.primary:
+        return const Color(0xFFF87171);
+      case MuscleTier.secondary:
+        return const Color(0xFFFBBF24);
+      case MuscleTier.stabilizer:
+        return const Color(0xFFFDE047).withValues(alpha: 0.75);
+      case MuscleTier.none:
+        return const Color(0xFF6B7280);
+    }
+  }
+
+  void _drawMuscleBelly(
+    Canvas canvas,
+    Offset a,
+    Offset b, {
+    required double startRadius,
+    required double midRadius,
+    required double endRadius,
+    required MuscleTier tier,
+    bool muted = false,
+    bool isCoreAbs = false,
+  }) {
+    final dx = b.dx - a.dx;
+    final dy = b.dy - a.dy;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < 1.0) return;
+    final nx = -dy / len;
+    final ny = dx / len;
+    final n = Offset(nx, ny);
+
+    final mid = Offset.lerp(a, b, 0.45)!;
+    final aL = a + n * startRadius;
+    final aR = a - n * startRadius;
+    final mL = mid + n * midRadius;
+    final mR = mid - n * midRadius;
+    final bL = b + n * endRadius;
+    final bR = b - n * endRadius;
+
+    final path = Path()
+      ..moveTo(aL.dx, aL.dy)
+      ..quadraticBezierTo(mL.dx, mL.dy, bL.dx, bL.dy)
+      ..lineTo(bR.dx, bR.dy)
+      ..quadraticBezierTo(mR.dx, mR.dy, aR.dx, aR.dy)
+      ..close();
+
+    canvas.drawPath(path, Paint()..color = _fillForTier(tier, muted: muted));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = _rimForTier(tier, muted: muted)
+        ..strokeWidth = 1.25
+        ..style = PaintingStyle.stroke,
+    );
+
+    if (tier != MuscleTier.none && !muted) {
+      final fiberPaint = Paint()
+        ..color =
+            Colors.white.withValues(alpha: tier == MuscleTier.primary ? 0.28 : 0.20)
+        ..strokeWidth = 1.0
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+
+      if (isCoreAbs) {
+        for (final frac in [0.30, 0.56, 0.80]) {
+          final c = Offset.lerp(a, b, frac)!;
+          canvas.drawLine(c - n * 6.5, c + n * 6.5, fiberPaint);
+        }
+        canvas.drawLine(
+          Offset.lerp(a, b, 0.14)!,
+          Offset.lerp(a, b, 0.88)!,
+          fiberPaint,
+        );
+      } else {
+        for (final side in [-0.42, 0.0, 0.42]) {
+          final sPt = Offset.lerp(a, b, 0.15)! + n * (startRadius * side);
+          final cPt = mid + n * (midRadius * side * 1.12);
+          final ePt = Offset.lerp(a, b, 0.85)! + n * (endRadius * side);
+          final fPath = Path()
+            ..moveTo(sPt.dx, sPt.dy)
+            ..quadraticBezierTo(cPt.dx, cPt.dy, ePt.dx, ePt.dy);
+          canvas.drawPath(fPath, fiberPaint);
+        }
+      }
+    }
+  }
+
+  void _drawDeltoidCap(
+    Canvas canvas,
+    Offset shoulder,
+    Offset elbow,
+    MuscleTier tier,
+  ) {
+    final dir = elbow - shoulder;
+    final len = dir.distance;
+    if (len < 1.0) return;
+    final unit = dir / len;
+    final endPt = shoulder + unit * math.min(len * 0.34, 15.0);
+    _drawMuscleBelly(
+      canvas,
+      shoulder - unit * 3.0,
+      endPt,
+      startRadius: 8.5,
+      midRadius: 9.8,
+      endRadius: 5.5,
+      tier: tier,
+    );
   }
 
   void _drawProp(
