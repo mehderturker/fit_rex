@@ -335,4 +335,99 @@ void main() {
     expect(bench.activation.secondary, containsAll(['Ön Omuz', 'Arka Kol']));
     expect(bench.activation.stabilizer, ['Karın']);
   });
+
+  testWidgets('RegionsPickerPage Gelişmiş mode groups sub-regions by parent muscle group',
+      (WidgetTester tester) async {
+    final store = FitRexStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RegionsPickerPage(
+          store: store,
+          isBrowseOnly: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gelişmiş'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tümü'), findsOneWidget);
+    expect(find.text('Göğüs'), findsOneWidget);
+    expect(find.text('Arka Kol (Triceps)'), findsOneWidget);
+    expect(find.text('GÖĞÜS · 3 ALT BÖLGE'), findsOneWidget);
+
+    await tester.tap(find.text('Göğüs'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Üst Göğüs (Clavicular)'), findsOneWidget);
+    expect(find.text('Orta / Normal Göğüs (Sternal)'), findsOneWidget);
+    expect(find.text('Alt Göğüs (Lower Chest)'), findsOneWidget);
+    expect(find.text('Latissimus Dorsi (Kanat)'), findsNothing);
+
+    await tester.tap(find.text('Üst Göğüs (Clavicular)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ANATOMİK ODAK:'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sırt'));
+    await tester.pumpAndSettle();
+    expect(find.text('SIRT · 4 ALT BÖLGE'), findsOneWidget);
+    expect(find.text('Üst Trapez (Upper Trapezius)'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(find.text('Orta Sırt & Rhomboid (Mid-Back)'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Karın'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Karın'));
+    await tester.pumpAndSettle();
+    expect(find.text('KARIN · 4 ALT BÖLGE'), findsOneWidget);
+    expect(find.text('Üst Karın (Upper Abs)'), findsOneWidget);
+    expect(find.text('Alt Karın (Lower Abs)'), findsOneWidget);
+  });
+
+  test('All 25 motion types and equipment overrides resolve to media slugs', () {
+    expect(kCustomMotionMediaSlugs.length, ExerciseMotionType.values.length);
+    expect(
+      resolveCustomMediaSlug('Seated Leg Curl', ExerciseMotionType.legCurl),
+      'leg_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Flat Dumbbell Press', ExerciseMotionType.benchPress),
+      'dumbbell_bench_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Seated Dumbbell Shoulder Press', ExerciseMotionType.overheadPress),
+      'dumbbell_shoulder_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Barbell Biceps Curl', ExerciseMotionType.bicepsCurl),
+      'barbell_biceps_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Cable Biceps Curl', ExerciseMotionType.bicepsCurl),
+      'cable_biceps_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Cable Crossover', ExerciseMotionType.chestFly),
+      'cable_crossover',
+    );
+    expect(
+      resolveCustomMediaSlug('Dumbbell Goblet Squat', ExerciseMotionType.squat),
+      'goblet_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Chest Press Machine', ExerciseMotionType.benchPress),
+      'machine_chest_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Romanian Deadlift (RDL)', ExerciseMotionType.deadlift),
+      'romanian_deadlift',
+    );
+  });
 }
