@@ -329,5 +329,10 @@ void main() {
       classifyExerciseMotion('Plank', 'Karın').motion,
       ExerciseMotionType.plank,
     );
+
+    final bench = classifyExerciseMotion('Barbell Bench Press', 'Göğüs');
+    expect(bench.activation.primary, ['Göğüs']);
+    expect(bench.activation.secondary, containsAll(['Ön Omuz', 'Arka Kol']));
+    expect(bench.activation.stabilizer, ['Karın']);
   });
 }
