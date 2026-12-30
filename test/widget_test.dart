@@ -1,13 +1,21 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fit_rex/main.dart';
+import 'package:fit_rex/models/fit_rex_models.dart';
+import 'package:fit_rex/screens/calories_screen.dart';
+import 'package:fit_rex/screens/regions_screen.dart';
 import 'package:fit_rex/state/fit_rex_store.dart';
+import 'package:fit_rex/theme/app_theme.dart';
+import 'package:fit_rex/utils/date_utils_tr.dart';
 import 'package:fit_rex/utils/workout_validators.dart';
+import 'package:fit_rex/widgets/exercise_animation_view.dart';
 
 void main() {
   testWidgets('FitRexApp renders 4 navigation tabs', (WidgetTester tester) async {
     await tester.pumpWidget(const FitRexApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('ANA SAYFA'), findsOneWidget);
     expect(find.text('Merhaba, Türker'), findsOneWidget);
     expect(find.text('Ana Sayfa'), findsOneWidget);
     expect(find.text('Antrenman'), findsOneWidget);
@@ -83,10 +91,248 @@ void main() {
     final vol2 = store.finishWorkout();
     expect(vol2, 600);
 
-    final day24 = store.workoutsForDay(24);
-    expect(day24.length, 2);
-    expect(day24[0].title, contains('Akşam Pull'));
-    expect(day24[1].title, contains('Sabah Push'));
-    expect(day24[1].volume, '640 kg');
+    final todayWorkouts = store.workoutsForDate(DateUtilsTr.dateOnly(DateTime.now()));
+    expect(todayWorkouts.length, 2);
+    expect(todayWorkouts[0].title, contains('Akşam Pull'));
+    expect(todayWorkouts[1].title, contains('Sabah Push'));
+    expect(todayWorkouts[1].volume, '640 kg');
+  });
+
+  test('Calorie history archives days and computes totals', () {
+    final store = FitRexStore();
+    expect(store.calorieHistory.length, 3);
+
+    store.archiveMealsForDate(
+      '2026-12-24',
+      const [
+        MealEntry(name: 'Kahvaltı · Yumurta', kcal: 400, protein: 25, carbs: 20, fat: 24),
+        MealEntry(name: 'Akşam · Tavuk', kcal: 650, protein: 50, carbs: 60, fat: 20),
+      ],
+      goal: 2400,
+    );
+
+    final dec24 = store.calorieHistory.firstWhere((d) => d.dateKey == '2026-12-24');
+    expect(dec24.totalKcal, 1050);
+    expect(dec24.totalProtein, 75);
+    expect(dec24.totalCarbs, 80);
+    expect(dec24.totalFat, 44);
+    expect(dec24.meals.length, 2);
+  });
+
+  testWidgets('Calorie history sheet opens and drills into day meals',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    // HomeScreen shows compact Geçmiş (3) pill on calorie card
+    expect(find.text('Geçmiş (3)'), findsOneWidget);
+    await tester.tap(find.text('Geçmiş (3)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Geçmiş Kalori Günlüğü'), findsOneWidget);
+
+    // Tap the first seeded day to view its meals
+    await tester.tap(find.textContaining('öğün').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Günler'), findsOneWidget);
+    expect(find.textContaining('Kahvaltı'), findsOneWidget);
+  });
+
+  test('Custom nutrition goals update base and active targets', () {
+    final store = FitRexStore();
+    store.updateNutritionGoals(kcal: 1950, protein: 150, carbs: 190, fat: 65);
+    expect(store.baseKcalGoal, 1950);
+    expect(store.kcalGoal, 1950);
+    expect(store.pGoal, 150);
+    expect(store.cGoal, 190);
+    expect(store.fGoal, 65);
+
+    // Finishing a workout does NOT add any effort bonus
+    store.startNewWorkout('Test');
+    store.finishWorkout();
+    expect(store.kcalGoal, 1950);
+    expect(store.pGoal, 150);
+    expect(store.baseKcalGoal, 1950);
+  });
+
+  test('calorieProgressColor transitions green -> gold (last 400) -> red (over)', () {
+    expect(calorieProgressColor(1800, 2400), FitRexColors.green);
+    expect(calorieProgressColor(1999, 2400), FitRexColors.green);
+    expect(calorieProgressColor(2000, 2400), FitRexColors.gold);
+    expect(calorieProgressColor(2400, 2400), FitRexColors.gold);
+    expect(calorieProgressColor(2401, 2400), FitRexColors.red);
+  });
+
+  testWidgets('CaloriesScreen Hedefler sheet updates daily goal',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kalori'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.edit_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Günlük Kalori & Makro Hedefleri'), findsOneWidget);
+    await tester.tap(find.text('Definasyon (1900)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hedefleri Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hedef: 1900 kcal'), findsOneWidget);
+  });
+
+  testWidgets('Saved workout menu removes Rename and edit sheet edits sets',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Antrenman'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yeniden Adlandır'), findsNothing);
+    expect(find.text('Düzenle & Hareket Ekle'), findsOneWidget);
+
+    await tester.tap(find.text('Düzenle & Hareket Ekle'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 set'), findsOneWidget);
+    expect(find.text('1. Set'), findsWidgets);
+    expect(find.text('Set Ekle'), findsWidgets);
+  });
+
+  testWidgets('RegionsPickerPage supports different weights and reps per set',
+      (WidgetTester tester) async {
+    final store = FitRexStore();
+    WorkoutExercise? picked;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RegionsPickerPage(
+          store: store,
+          onExercisePicked: (ex) => picked = ex,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Göğüs'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('+ Seç').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(ExerciseAnimationView), findsOneWidget);
+
+    // Top 3 fields: Set Sayısı *, Tekrar *, Ağırlık (kg)
+    await tester.enterText(find.byType(TextField).at(0), '3');
+    await tester.enterText(find.byType(TextField).at(1), '8');
+    await tester.enterText(find.byType(TextField).at(2), '100');
+    await tester.pump();
+
+    expect(find.text('1. Set'), findsOneWidget);
+    expect(find.text('2. Set'), findsOneWidget);
+    expect(find.text('3. Set'), findsOneWidget);
+
+    // Customize 2nd set (indices: 3,4 -> 1st set; 5,6 -> 2nd set; 7,8 -> 3rd set)
+    await tester.enterText(find.byType(TextField).at(5), '110');
+    await tester.enterText(find.byType(TextField).at(6), '5');
+    await tester.enterText(find.byType(TextField).at(7), '120');
+    await tester.enterText(find.byType(TextField).at(8), '4');
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Antrenmana Ekle +'));
+    await tester.pump();
+    await tester.tap(find.text('Antrenmana Ekle +'));
+    await tester.pumpAndSettle();
+
+    expect(picked, isNotNull);
+    expect(picked!.sets.length, 3);
+    expect(picked!.sets[0].kg, 100);
+    expect(picked!.sets[0].reps, 8);
+    expect(picked!.sets[1].kg, 110);
+    expect(picked!.sets[1].reps, 5);
+    expect(picked!.sets[2].kg, 120);
+    expect(picked!.sets[2].reps, 4);
+  });
+
+  test('Midnight 00:00 day rollover archives meals and resets daily calories', () {
+    final store = FitRexStore();
+    store.updateNutritionGoals(kcal: 2100, protein: 145, carbs: 220, fat: 70);
+    final prevKey = store.mealsDateKey;
+    final prevMealCount = store.meals.length;
+    expect(prevMealCount, greaterThan(0));
+
+    // Simulate clock crossing 00:00 into the next day
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final midnight = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 0, 0, 1);
+    final changed = store.syncDayIfChanged(nowOverride: midnight);
+
+    expect(changed, isTrue);
+    expect(store.meals, isEmpty);
+    expect(store.totalKcal, 0);
+    expect(store.kcalGoal, 2100);
+    expect(store.pGoal, 145);
+    expect(store.mealsDateKey, DateUtilsTr.toKey(DateUtilsTr.dateOnly(midnight)));
+
+    final archived = store.calorieHistory.firstWhere((d) => d.dateKey == prevKey);
+    expect(archived.meals.length, prevMealCount);
+  });
+
+  testWidgets('CaloriesScreen expands meal macros on tap and adds routine meal',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const FitRexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kalori'));
+    await tester.pumpAndSettle();
+
+    // Macro details hidden until tapped
+    expect(find.textContaining('P: 28g'), findsNothing);
+    await tester.tap(find.text('Kahvaltı · Yulaf, yoğurt ve muz'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('P: 28g'), findsOneWidget);
+
+    // Routine meal quick-add increases total kcal (1840 + 450 = 2290)
+    await tester.scrollUntilVisible(find.text('6 Haşlanmış Yumurta'), 200);
+    await tester.tap(find.text('6 Haşlanmış Yumurta'));
+    await tester.pumpAndSettle();
+    expect(find.text('2290'), findsOneWidget);
+  });
+
+  test('classifyExerciseMotion maps exercises to expected motion patterns', () {
+    expect(
+      classifyExerciseMotion('Barbell Bench Press', 'Göğüs').motion,
+      ExerciseMotionType.benchPress,
+    );
+    expect(
+      classifyExerciseMotion('Barbell Back Squat', 'Bacak').motion,
+      ExerciseMotionType.squat,
+    );
+    expect(
+      classifyExerciseMotion('Lat Pulldown', 'Sırt').motion,
+      ExerciseMotionType.latPulldown,
+    );
+    expect(
+      classifyExerciseMotion('EZ-Bar Biceps Curl', 'Biceps').motion,
+      ExerciseMotionType.bicepsCurl,
+    );
+    expect(
+      classifyExerciseMotion('Plank', 'Karın').motion,
+      ExerciseMotionType.plank,
+    );
+
+    final bench = classifyExerciseMotion('Barbell Bench Press', 'Göğüs');
+    expect(bench.activation.primary, ['Göğüs']);
+    expect(bench.activation.secondary, containsAll(['Ön Omuz', 'Arka Kol']));
+    expect(bench.activation.stabilizer, ['Karın']);
   });
 }

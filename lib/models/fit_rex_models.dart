@@ -136,6 +136,38 @@ class MealEntry {
       );
 }
 
+class CalorieHistoryDay {
+  final String dateKey;
+  final int kcalGoal;
+  final List<MealEntry> meals;
+
+  const CalorieHistoryDay({
+    required this.dateKey,
+    required this.kcalGoal,
+    required this.meals,
+  });
+
+  int get totalKcal => meals.fold(0, (s, m) => s + m.kcal);
+  int get totalProtein => meals.fold(0, (s, m) => s + m.protein);
+  int get totalCarbs => meals.fold(0, (s, m) => s + m.carbs);
+  int get totalFat => meals.fold(0, (s, m) => s + m.fat);
+
+  Map<String, dynamic> toJson() => {
+        'dateKey': dateKey,
+        'kcalGoal': kcalGoal,
+        'meals': meals.map((m) => m.toJson()).toList(),
+      };
+
+  factory CalorieHistoryDay.fromJson(Map<String, dynamic> json) =>
+      CalorieHistoryDay(
+        dateKey: json['dateKey'] as String? ?? '',
+        kcalGoal: (json['kcalGoal'] as num?)?.toInt() ?? 2400,
+        meals: ((json['meals'] as List?) ?? [])
+            .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
+}
+
 class HistoryItem {
   final String name;
   final String detail;
@@ -162,6 +194,7 @@ class HistoryItem {
 
 class WorkoutHistoryDay {
   final String id;
+  final String dateKey;
   final int day;
   final String title;
   final String duration;
@@ -171,6 +204,7 @@ class WorkoutHistoryDay {
 
   const WorkoutHistoryDay({
     required this.id,
+    required this.dateKey,
     required this.day,
     required this.title,
     required this.duration,
@@ -181,6 +215,7 @@ class WorkoutHistoryDay {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'dateKey': dateKey,
         'day': day,
         'title': title,
         'duration': duration,
@@ -189,20 +224,25 @@ class WorkoutHistoryDay {
         'exercises': exercises.map((e) => e.toJson()).toList(),
       };
 
-  factory WorkoutHistoryDay.fromJson(Map<String, dynamic> json) =>
-      WorkoutHistoryDay(
-        id: json['id'] as String? ?? 'h_${json['day'] ?? 1}',
-        day: (json['day'] as num?)?.toInt() ?? 1,
-        title: json['title'] as String? ?? '',
-        duration: json['duration'] as String? ?? '',
-        volume: json['volume'] as String? ?? '',
-        items: ((json['items'] as List?) ?? [])
-            .map((e) => HistoryItem.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-        exercises: ((json['exercises'] as List?) ?? [])
-            .map((e) => WorkoutExercise.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-      );
+  factory WorkoutHistoryDay.fromJson(Map<String, dynamic> json) {
+    final dayVal = (json['day'] as num?)?.toInt() ?? 1;
+    final dk = json['dateKey'] as String? ??
+        '2026-12-${dayVal.toString().padLeft(2, '0')}';
+    return WorkoutHistoryDay(
+      id: json['id'] as String? ?? 'h_$dayVal',
+      dateKey: dk,
+      day: dayVal,
+      title: json['title'] as String? ?? '',
+      duration: json['duration'] as String? ?? '',
+      volume: json['volume'] as String? ?? '',
+      items: ((json['items'] as List?) ?? [])
+          .map((e) => HistoryItem.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      exercises: ((json['exercises'] as List?) ?? [])
+          .map((e) => WorkoutExercise.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+    );
+  }
 }
 
 class RegionExercise {

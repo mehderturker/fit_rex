@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/fit_rex_models.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
+import '../utils/date_utils_tr.dart';
 import '../utils/workout_validators.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
 
@@ -20,8 +21,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
+    final focused = store.focusedHistoryMonth;
+    final today = DateUtilsTr.dateOnly(DateTime.now());
+    final todayKey = DateUtilsTr.toKey(today);
+    final selectedKey = DateUtilsTr.toKey(store.selectedHistoryDate);
+    final daysInMonth = DateUtilsTr.daysInMonth(focused.year, focused.month);
+    final startOffset = DateTime(focused.year, focused.month, 1).weekday - 1;
+
     final displayedWorkouts =
-        _showAll ? store.historyList : store.workoutsForDay(store.selectedHistoryDay);
+        _showAll ? store.historyList : store.workoutsForDate(store.selectedHistoryDate);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -79,20 +87,45 @@ class _HistoryScreenState extends State<HistoryScreen> {
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Aralık 2026',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                      Text('Tarih seçin',
-                          style: TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
+                      IconButton(
+                        onPressed: () => store.shiftHistoryMonth(-1),
+                        icon: const Icon(Icons.chevron_left_rounded),
+                        color: FitRexColors.gold,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      Text(DateUtilsTr.formatMonthYear(focused),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 15)),
+                      IconButton(
+                        onPressed: () => store.shiftHistoryMonth(1),
+                        icon: const Icon(Icons.chevron_right_rounded),
+                        color: FitRexColors.gold,
+                        visualDensity: VisualDensity.compact,
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: DateUtilsTr.shortWeekdays
+                        .map((w) => Expanded(
+                              child: Center(
+                                child: Text(w,
+                                    style: const TextStyle(
+                                        color: FitRexColors.muted,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700)),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                  const SizedBox(height: 6),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: 31,
+                    itemCount: startOffset + daysInMonth,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
                       mainAxisSpacing: 4,
@@ -100,16 +133,24 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       childAspectRatio: 1.15,
                     ),
                     itemBuilder: (_, idx) {
-                      final day = idx + 1;
-                      final has = store.hasWorkoutsOnDay(day);
-                      final sel = store.selectedHistoryDay == day;
+                      if (idx < startOffset) return const SizedBox.shrink();
+                      final day = idx - startOffset + 1;
+                      final dt = DateTime(focused.year, focused.month, day);
+                      final key = DateUtilsTr.toKey(dt);
+                      final has = store.hasWorkoutsOnDate(dt);
+                      final sel = selectedKey == key;
+                      final isToday = todayKey == key;
                       return InkWell(
                         borderRadius: BorderRadius.circular(8),
-                        onTap: () => store.selectHistoryDay(day),
+                        onTap: () => store.selectHistoryDate(dt),
                         child: Container(
                           decoration: BoxDecoration(
                             color: sel ? FitRexColors.gold : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
+                            border: isToday && !sel
+                                ? Border.all(
+                                    color: FitRexColors.gold.withValues(alpha: 0.6))
+                                : null,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -118,10 +159,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 '$day',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  fontWeight: sel ? FontWeight.w800 : FontWeight.w500,
+                                  fontWeight: sel || isToday
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
                                   color: sel
                                       ? const Color(0xFF111317)
-                                      : FitRexColors.muted,
+                                      : (isToday
+                                          ? FitRexColors.gold
+                                          : FitRexColors.muted),
                                 ),
                               ),
                               if (has)

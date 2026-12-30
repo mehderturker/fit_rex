@@ -3,6 +3,7 @@ import '../models/fit_rex_models.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_validators.dart';
+import '../widgets/exercise_animation_view.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
 import 'regions_screen.dart';
 
@@ -110,8 +111,12 @@ class WorkoutScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('Kaydedilen Antrenmanlar',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const Expanded(
+              child: Text('Kaydedilen Antrenmanlar',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ),
+            const SizedBox(width: 8),
             Text('${store.savedWorkouts.length} program',
                 style: const TextStyle(color: FitRexColors.muted, fontSize: 12.5)),
           ],
@@ -161,33 +166,48 @@ class WorkoutScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            Material(
-                              color: const Color(0xFF4C171C),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                side: const BorderSide(color: Color(0xFF992E38)),
-                              ),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(10),
-                                onTap: () => _confirmDeleteSaved(context, sw),
-                                child: const Padding(
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
+                            PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert_rounded,
+                                  color: FitRexColors.muted),
+                              color: FitRexColors.cardAlt,
+                              onSelected: (val) {
+                                if (val == 'edit') {
+                                  _openEditSavedWorkoutSheet(context, sw);
+                                } else if (val == 'delete') {
+                                  _confirmDeleteSaved(context, sw);
+                                }
+                              },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(
+                                  value: 'edit',
                                   child: Row(
-                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.delete_outline_rounded,
-                                          size: 15, color: Color(0xFFFF8E95)),
-                                      SizedBox(width: 4),
-                                      Text('Sil',
-                                          style: TextStyle(
-                                              color: Color(0xFFFF8E95),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800)),
+                                      Icon(Icons.edit_outlined,
+                                          color: FitRexColors.gold, size: 19),
+                                      SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          'Düzenle & Hareket Ekle',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                              ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.delete_outline_rounded,
+                                          color: Color(0xFFFF8E95), size: 19),
+                                      SizedBox(width: 8),
+                                      Text('Sil',
+                                          style: TextStyle(
+                                              color: Color(0xFFFF8E95))),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -383,10 +403,31 @@ class WorkoutScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(ex.name,
-                          style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(ex.name,
+                                style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                          IconButton(
+                            tooltip: 'Nasıl Yapılır?',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => showExerciseDemoSheet(
+                              context,
+                              name: ex.name,
+                              region: ex.region,
+                              meta: ex.meta,
+                            ),
+                            icon: const Icon(
+                              Icons.play_circle_outline_rounded,
+                              color: FitRexColors.gold,
+                              size: 21,
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       ...List.generate(ex.sets.length, (si) {
                         final s = ex.sets[si];
@@ -577,6 +618,314 @@ class WorkoutScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  void _openEditSavedWorkoutSheet(BuildContext context, SavedWorkout sw) {
+    final nameCtrl = TextEditingController(text: sw.name);
+    final List<WorkoutExercise> edited =
+        sw.exercises.map((e) => e.copyReset()).toList();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.72,
+          maxChildSize: 0.9,
+          minChildSize: 0.45,
+          builder: (ctx, scrollCtrl) => Padding(
+            padding: EdgeInsets.fromLTRB(
+                18, 16, 18, MediaQuery.of(ctx).viewInsets.bottom + 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('PROGRAMI DÜZENLE',
+                        style: TextStyle(
+                            color: FitRexColors.gold,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2)),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('İptal',
+                          style: TextStyle(color: FitRexColors.muted)),
+                    ),
+                  ],
+                ),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Program Adı *'),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollCtrl,
+                    itemCount: edited.length,
+                    itemBuilder: (_, ei) {
+                      final ex = edited[ei];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: SwipeToRevealDelete(
+                          borderRadius: 12,
+                          onDelete: () =>
+                              setModalState(() => edited.removeAt(ei)),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: FitRexColors.cardAlt,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: FitRexColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(ex.name,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 14)),
+                                          const SizedBox(height: 2),
+                                          Text('${ex.sets.length} set',
+                                              style: const TextStyle(
+                                                  color: FitRexColors.gold,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700)),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Hareketi Sil',
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () => setModalState(
+                                          () => edited.removeAt(ei)),
+                                      icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          size: 18,
+                                          color: Color(0xFFFF8E95)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                ...List.generate(ex.sets.length, (si) {
+                                  final s = ex.sets[si];
+                                  final kgStr = s.kg == s.kg.roundToDouble()
+                                      ? s.kg.toInt().toString()
+                                      : s.kg.toString();
+                                  final unitLabel =
+                                      ex.isTimeBased ? 'sn' : 'tekrar';
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 46,
+                                          child: Text(
+                                            '${si + 1}. Set',
+                                            style: const TextStyle(
+                                              color: FitRexColors.muted,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'edit_${ei}_${si}_kg_${ex.sets.length}'),
+                                            initialValue: kgStr,
+                                            keyboardType: const TextInputType
+                                                .numberWithOptions(
+                                                decimal: true),
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                fontFamily: 'monospace'),
+                                            decoration: const InputDecoration(
+                                              isDense: true,
+                                              contentPadding:
+                                                  EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 8),
+                                              suffixText: 'kg',
+                                              suffixStyle: TextStyle(
+                                                  color: FitRexColors.muted,
+                                                  fontSize: 11.5),
+                                            ),
+                                            onChanged: (v) {
+                                              final parsed = double.tryParse(
+                                                  v.replaceAll(',', '.'));
+                                              if (parsed != null &&
+                                                  parsed >= 0) {
+                                                s.kg = parsed;
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: TextFormField(
+                                            key: ValueKey(
+                                                'edit_${ei}_${si}_reps_${ex.sets.length}'),
+                                            initialValue: '${s.reps}',
+                                            keyboardType: TextInputType.number,
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                fontFamily: 'monospace'),
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 8),
+                                              suffixText: unitLabel,
+                                              suffixStyle: const TextStyle(
+                                                  color: FitRexColors.muted,
+                                                  fontSize: 11.5),
+                                            ),
+                                            onChanged: (v) {
+                                              final parsed = int.tryParse(v);
+                                              if (parsed != null &&
+                                                  parsed > 0) {
+                                                s.reps = parsed;
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        if (ex.sets.length > 1)
+                                          IconButton(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(
+                                                minWidth: 28, minHeight: 28),
+                                            onPressed: () => setModalState(
+                                                () => ex.sets.removeAt(si)),
+                                            icon: const Icon(
+                                                Icons.close_rounded,
+                                                size: 16,
+                                                color: FitRexColors.muted),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: TextButton.icon(
+                                    onPressed: () {
+                                      setModalState(() {
+                                        final last = ex.sets.isNotEmpty
+                                            ? ex.sets.last
+                                            : WorkoutSet(
+                                                prev: '-', kg: 20, reps: 10);
+                                        ex.sets.add(WorkoutSet(
+                                          prev: last.prev,
+                                          kg: last.kg,
+                                          reps: last.reps,
+                                        ));
+                                      });
+                                    },
+                                    icon: const Icon(Icons.add_rounded,
+                                        size: 16, color: FitRexColors.gold),
+                                    label: const Text(
+                                      'Set Ekle',
+                                      style: TextStyle(
+                                        color: FitRexColors.gold,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      minimumSize: Size.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RegionsPickerPage(
+                          store: store,
+                          onExercisePicked: (ex) {
+                            setModalState(() => edited.add(ex));
+                          },
+                          onExerciseRemoved: (ex) {
+                            setModalState(() => edited.remove(ex));
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Bölgelerden Hareket Ekle'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FitRexColors.gold,
+                    side: const BorderSide(color: FitRexColors.border),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: edited.isEmpty
+                        ? null
+                        : () {
+                            store.updateSavedWorkout(
+                                sw.id, nameCtrl.text, edited);
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: FitRexColors.green,
+                                content: Text('Program güncellendi!'),
+                              ),
+                            );
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: FitRexColors.gold,
+                      foregroundColor: const Color(0xFF111317),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('Değişiklikleri Kaydet ✓',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -838,6 +1187,9 @@ class WorkoutScreen extends StatelessWidget {
                           store: store,
                           onExercisePicked: (ex) {
                             setModalState(() => picked.add(ex));
+                          },
+                          onExerciseRemoved: (ex) {
+                            setModalState(() => picked.remove(ex));
                           },
                         ),
                       ),

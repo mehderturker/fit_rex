@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/body_regions_data.dart';
 import '../models/fit_rex_models.dart';
+import '../utils/date_utils_tr.dart';
 
 class WeekDayStatus {
   final String label;
@@ -34,14 +35,21 @@ class WeekDayStatus {
 }
 
 class FitRexStore extends ChangeNotifier {
-  static const _storageKey = 'fit_rex_local_state_v2';
+  static const _storageKey = 'fit_rex_local_state_v3';
 
+  int baseKcalGoal = 2400;
+  int basePGoal = 160;
+  int baseCGoal = 260;
+  int baseFGoal = 80;
   int kcalGoal = 2400;
   int pGoal = 160;
   int cGoal = 260;
   int fGoal = 80;
-  bool workoutFinished = false;
-  int selectedHistoryDay = 23;
+  bool workoutFinishedToday = false;
+  String mealsDateKey = '';
+  DateTime selectedHistoryDate = DateUtilsTr.dateOnly(DateTime.now());
+  DateTime focusedHistoryMonth =
+      DateTime(DateTime.now().year, DateTime.now().month, 1);
 
   bool hasActiveWorkout = false;
   bool workoutMinimized = false;
@@ -53,24 +61,36 @@ class FitRexStore extends ChangeNotifier {
   List<SavedWorkout> savedWorkouts = [];
   List<RegionExercise> customRegionExercises = [];
   Map<String, double> acknowledgedWeightThresholds = {};
-  List<WeekDayStatus> weekDays = [];
   List<MealEntry> meals = [];
+  List<MealEntry> routineMeals = [];
+  List<CalorieHistoryDay> calorieHistory = [];
   List<WorkoutHistoryDay> historyList = [];
 
   int restSecondsLeft = 0;
   Timer? _restTimer;
+  Timer? _midnightTimer;
 
   FitRexStore() {
     _seedDefaults();
   }
 
   void _seedDefaults() {
+    final now = DateTime.now();
+    final today = DateUtilsTr.dateOnly(now);
+    final todayKey = DateUtilsTr.toKey(today);
+
+    baseKcalGoal = 2400;
+    basePGoal = 160;
+    baseCGoal = 260;
+    baseFGoal = 80;
     kcalGoal = 2400;
     pGoal = 160;
     cGoal = 260;
     fGoal = 80;
-    workoutFinished = false;
-    selectedHistoryDay = 23;
+    workoutFinishedToday = false;
+    mealsDateKey = todayKey;
+    selectedHistoryDate = today;
+    focusedHistoryMonth = DateTime(today.year, today.month, 1);
     hasActiveWorkout = false;
     workoutMinimized = false;
     activeWorkoutName = 'Yeni Antrenman';
@@ -79,16 +99,6 @@ class FitRexStore extends ChangeNotifier {
     exercises = [];
     customRegionExercises = [];
     acknowledgedWeightThresholds = {};
-
-    weekDays = [
-      WeekDayStatus(label: 'Pzt', dayNum: 21, done: true),
-      WeekDayStatus(label: 'Sal', dayNum: 22, done: true),
-      WeekDayStatus(label: 'Çar', dayNum: 23, done: true),
-      WeekDayStatus(label: 'Per', dayNum: 24, done: false, isToday: true),
-      WeekDayStatus(label: 'Cum', dayNum: 25, done: false),
-      WeekDayStatus(label: 'Cmt', dayNum: 26, done: false),
-      WeekDayStatus(label: 'Paz', dayNum: 27, done: false),
-    ];
 
     savedWorkouts = [
       SavedWorkout(
@@ -166,11 +176,56 @@ class FitRexStore extends ChangeNotifier {
       MealEntry(name: 'Akşam · Somon ve fırın sebze', kcal: 580, protein: 48, carbs: 53, fat: 24),
     ].toList();
 
+    routineMeals = const [
+      MealEntry(name: '6 Haşlanmış Yumurta', kcal: 450, protein: 36, carbs: 3, fat: 32),
+      MealEntry(name: '200g Tavuk Göğsü + Pilav', kcal: 620, protein: 52, carbs: 68, fat: 12),
+      MealEntry(name: 'Yulaf + Muz + Yoğurt', kcal: 480, protein: 22, carbs: 70, fat: 11),
+      MealEntry(name: '1 Ölçek Whey Protein', kcal: 120, protein: 24, carbs: 3, fat: 1),
+    ].toList();
+
+    final d1 = today.subtract(const Duration(days: 1));
+    final d2 = today.subtract(const Duration(days: 2));
+    final d3 = today.subtract(const Duration(days: 3));
+    final d5 = today.subtract(const Duration(days: 5));
+    final d6 = today.subtract(const Duration(days: 6));
+
+    calorieHistory = [
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d1),
+        kcalGoal: 2400,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Yumurta, peynir ve tam buğday ekmek', kcal: 520, protein: 32, carbs: 42, fat: 22),
+          MealEntry(name: 'Öğle · Izgara tavuk göğsü ve pirinç pilavı', kcal: 780, protein: 58, carbs: 94, fat: 14),
+          MealEntry(name: 'Ara Öğün · Protein shake ve badem', kcal: 310, protein: 30, carbs: 12, fat: 16),
+          MealEntry(name: 'Akşam · Köfte, yoğurt ve mevsim salata', kcal: 640, protein: 46, carbs: 38, fat: 28),
+        ],
+      ),
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d2),
+        kcalGoal: 2750,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Yulaf ezmesi ve fıstık ezmesi', kcal: 590, protein: 26, carbs: 74, fat: 20),
+          MealEntry(name: 'Öğle · Et sote, bulgur pilavı ve ayran', kcal: 840, protein: 54, carbs: 88, fat: 26),
+          MealEntry(name: 'Akşam · Ton balıklı makarna ve salata', kcal: 690, protein: 48, carbs: 84, fat: 16),
+        ],
+      ),
+      CalorieHistoryDay(
+        dateKey: DateUtilsTr.toKey(d5),
+        kcalGoal: 2400,
+        meals: const [
+          MealEntry(name: 'Kahvaltı · Menemen ve 2 dilim ekşi maya', kcal: 480, protein: 24, carbs: 44, fat: 22),
+          MealEntry(name: 'Öğle · Tavuk şiş, lavaş ve köz biber', kcal: 710, protein: 52, carbs: 70, fat: 20),
+          MealEntry(name: 'Akşam · Mercimek çorbası ve ızgara levrek', kcal: 610, protein: 46, carbs: 48, fat: 22),
+        ],
+      ),
+    ];
+
     historyList = [
       WorkoutHistoryDay(
-        id: 'seed_23',
-        day: 23,
-        title: '23 Aralık, Çarşamba · Leg Day',
+        id: 'seed_1',
+        dateKey: DateUtilsTr.toKey(d1),
+        day: d1.day,
+        title: '${DateUtilsTr.formatDayMonthWeekday(d1)} · Leg Day',
         duration: '48 dk',
         volume: '5.150 kg',
         items: const [
@@ -193,9 +248,10 @@ class FitRexStore extends ChangeNotifier {
         ],
       ),
       WorkoutHistoryDay(
-        id: 'seed_22',
-        day: 22,
-        title: '22 Aralık, Salı · Push Day',
+        id: 'seed_2',
+        dateKey: DateUtilsTr.toKey(d2),
+        day: d2.day,
+        title: '${DateUtilsTr.formatDayMonthWeekday(d2)} · Push Day',
         duration: '42 dk',
         volume: '4.200 kg',
         items: const [
@@ -218,9 +274,10 @@ class FitRexStore extends ChangeNotifier {
         ],
       ),
       WorkoutHistoryDay(
-        id: 'seed_21',
-        day: 21,
-        title: '21 Aralık, Pazartesi · Upper Body',
+        id: 'seed_3',
+        dateKey: DateUtilsTr.toKey(d3),
+        day: d3.day,
+        title: '${DateUtilsTr.formatDayMonthWeekday(d3)} · Upper Body',
         duration: '46 dk',
         volume: '3.950 kg',
         items: const [
@@ -243,9 +300,10 @@ class FitRexStore extends ChangeNotifier {
         ],
       ),
       WorkoutHistoryDay(
-        id: 'seed_18',
-        day: 18,
-        title: '18 Aralık, Cuma · Full Body',
+        id: 'seed_6',
+        dateKey: DateUtilsTr.toKey(d6),
+        day: d6.day,
+        title: '${DateUtilsTr.formatDayMonthWeekday(d6)} · Full Body',
         duration: '50 dk',
         volume: '4.600 kg',
         items: const [
@@ -276,23 +334,27 @@ class FitRexStore extends ChangeNotifier {
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return;
       final data = jsonDecode(raw) as Map<String, dynamic>;
+      final today = DateUtilsTr.dateOnly(DateTime.now());
+      final todayKey = DateUtilsTr.toKey(today);
+
       kcalGoal = (data['kcalGoal'] as num?)?.toInt() ?? 2400;
       pGoal = (data['pGoal'] as num?)?.toInt() ?? 160;
       cGoal = (data['cGoal'] as num?)?.toInt() ?? 260;
       fGoal = (data['fGoal'] as num?)?.toInt() ?? 80;
-      workoutFinished = data['workoutFinished'] as bool? ?? false;
-      selectedHistoryDay = (data['selectedHistoryDay'] as num?)?.toInt() ?? 23;
+      workoutFinishedToday = data['workoutFinishedToday'] as bool? ?? false;
+      baseKcalGoal = (data['baseKcalGoal'] as num?)?.toInt() ?? kcalGoal;
+      basePGoal = (data['basePGoal'] as num?)?.toInt() ?? pGoal;
+      baseCGoal = (data['baseCGoal'] as num?)?.toInt() ?? cGoal;
+      baseFGoal = (data['baseFGoal'] as num?)?.toInt() ?? fGoal;
+      mealsDateKey = data['mealsDateKey'] as String? ?? todayKey;
+      selectedHistoryDate = today;
+      focusedHistoryMonth = DateTime(today.year, today.month, 1);
       hasActiveWorkout = data['hasActiveWorkout'] as bool? ?? false;
       workoutMinimized = data['workoutMinimized'] as bool? ?? false;
       activeWorkoutName = data['activeWorkoutName'] as String? ?? 'Yeni Antrenman';
       workoutElapsedSeconds = (data['workoutElapsedSeconds'] as num?)?.toInt() ?? 0;
       if (hasActiveWorkout) _startWorkoutTimer();
 
-      if (data['weekDays'] is List) {
-        weekDays = (data['weekDays'] as List)
-            .map((e) => WeekDayStatus.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList();
-      }
       if (data['exercises'] is List) {
         exercises = (data['exercises'] as List)
             .map((e) => WorkoutExercise.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -317,17 +379,26 @@ class FitRexStore extends ChangeNotifier {
             .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
+      if (data['routineMeals'] is List) {
+        routineMeals = (data['routineMeals'] as List)
+            .map((e) => MealEntry.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+      }
+      if (data['calorieHistory'] is List) {
+        calorieHistory = (data['calorieHistory'] as List)
+            .map((e) => CalorieHistoryDay.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+        calorieHistory.sort((a, b) => b.dateKey.compareTo(a.dateKey));
+      }
       if (data['historyList'] is List) {
         historyList = (data['historyList'] as List)
             .map((e) => WorkoutHistoryDay.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
-      } else if (data['history'] is Map) {
-        historyList = (data['history'] as Map)
-            .values
-            .map((v) => WorkoutHistoryDay.fromJson(Map<String, dynamic>.from(v as Map)))
-            .toList()
-          ..sort((a, b) => b.day.compareTo(a.day));
       }
+
+      // Reset daily calories/workout boost automatically when a new calendar day starts
+      syncDayIfChanged();
+      _scheduleMidnightReset();
       notifyListeners();
     } catch (_) {}
   }
@@ -336,22 +407,27 @@ class FitRexStore extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final payload = {
+        'baseKcalGoal': baseKcalGoal,
+        'basePGoal': basePGoal,
+        'baseCGoal': baseCGoal,
+        'baseFGoal': baseFGoal,
         'kcalGoal': kcalGoal,
         'pGoal': pGoal,
         'cGoal': cGoal,
         'fGoal': fGoal,
-        'workoutFinished': workoutFinished,
-        'selectedHistoryDay': selectedHistoryDay,
+        'workoutFinishedToday': workoutFinishedToday,
+        'mealsDateKey': mealsDateKey,
         'hasActiveWorkout': hasActiveWorkout,
         'workoutMinimized': workoutMinimized,
         'activeWorkoutName': activeWorkoutName,
         'workoutElapsedSeconds': workoutElapsedSeconds,
-        'weekDays': weekDays.map((e) => e.toJson()).toList(),
         'exercises': exercises.map((e) => e.toJson()).toList(),
         'savedWorkouts': savedWorkouts.map((e) => e.toJson()).toList(),
         'customRegionExercises': customRegionExercises.map((e) => e.toJson()).toList(),
         'acknowledgedWeightThresholds': acknowledgedWeightThresholds,
         'meals': meals.map((e) => e.toJson()).toList(),
+        'routineMeals': routineMeals.map((e) => e.toJson()).toList(),
+        'calorieHistory': calorieHistory.map((d) => d.toJson()).toList(),
         'historyList': historyList.map((v) => v.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(payload));
@@ -377,10 +453,29 @@ class FitRexStore extends ChangeNotifier {
     return [...base, ...custom];
   }
 
-  bool hasWorkoutsOnDay(int day) => historyList.any((h) => h.day == day);
+  List<WeekDayStatus> get currentWeekDays {
+    final now = DateUtilsTr.dateOnly(DateTime.now());
+    final dates = DateUtilsTr.currentWeekDates(now);
+    return dates.map((dt) {
+      final key = DateUtilsTr.toKey(dt);
+      return WeekDayStatus(
+        label: DateUtilsTr.shortWeekdays[dt.weekday - 1],
+        dayNum: dt.day,
+        done: hasWorkoutsOnDate(dt),
+        isToday: key == DateUtilsTr.toKey(now),
+      );
+    }).toList();
+  }
 
-  List<WorkoutHistoryDay> workoutsForDay(int day) =>
-      historyList.where((h) => h.day == day).toList();
+  bool hasWorkoutsOnDate(DateTime dt) {
+    final key = DateUtilsTr.toKey(dt);
+    return historyList.any((h) => h.dateKey == key);
+  }
+
+  List<WorkoutHistoryDay> workoutsForDate(DateTime dt) {
+    final key = DateUtilsTr.toKey(dt);
+    return historyList.where((h) => h.dateKey == key).toList();
+  }
 
   List<WorkoutHistoryDay> get lastFiveHistoryDays =>
       historyList.take(5).toList();
@@ -515,6 +610,7 @@ class FitRexStore extends ChangeNotifier {
 
     historyList[idx] = WorkoutHistoryDay(
       id: existing.id,
+      dateKey: existing.dateKey,
       day: existing.day,
       title: existing.title,
       duration: existing.duration,
@@ -528,6 +624,21 @@ class FitRexStore extends ChangeNotifier {
 
   void deleteSavedWorkout(String id) {
     savedWorkouts.removeWhere((w) => w.id == id);
+    _save();
+    notifyListeners();
+  }
+
+  void updateSavedWorkout(
+      String id, String newName, List<WorkoutExercise> updatedExercises) {
+    final idx = savedWorkouts.indexWhere((w) => w.id == id);
+    if (idx == -1) return;
+    final cleanName =
+        newName.trim().isEmpty ? savedWorkouts[idx].name : newName.trim();
+    savedWorkouts[idx] = SavedWorkout(
+      id: id,
+      name: cleanName,
+      exercises: updatedExercises.map((e) => e.copyReset()).toList(),
+    );
     _save();
     notifyListeners();
   }
@@ -644,16 +755,18 @@ class FitRexStore extends ChangeNotifier {
     required int reps,
     required double kg,
     bool isTimeBased = false,
+    List<WorkoutSet>? customSets,
   }) {
     final unit = isTimeBased ? 'sn' : 'tkr';
-    final sets = List.generate(
-      setCount.clamp(1, 12),
-      (_) => WorkoutSet(
-        prev: 'New (${_fmtKg(kg)} kg × $reps $unit)',
-        kg: kg,
-        reps: reps,
-      ),
-    );
+    final sets = customSets ??
+        List.generate(
+          setCount.clamp(1, 12),
+          (_) => WorkoutSet(
+            prev: 'New (${_fmtKg(kg)} kg × $reps $unit)',
+            kg: kg,
+            reps: reps,
+          ),
+        );
     exercises.add(WorkoutExercise(
       name: name,
       region: region,
@@ -701,28 +814,28 @@ class FitRexStore extends ChangeNotifier {
       ));
     }
 
-    if (!workoutFinished) {
-      workoutFinished = true;
-      kcalGoal += 350;
-      pGoal += 20;
-      for (final d in weekDays) {
-        if (d.isToday) d.done = true;
-      }
+    final now = DateUtilsTr.dateOnly(DateTime.now());
+    final todayKey = DateUtilsTr.toKey(now);
+
+    if (!workoutFinishedToday) {
+      workoutFinishedToday = true;
     }
 
     historyList.insert(
       0,
       WorkoutHistoryDay(
         id: 'hist_${DateTime.now().millisecondsSinceEpoch}',
-        day: 24,
-        title: '24 Aralık, Perşembe · $activeWorkoutName',
+        dateKey: todayKey,
+        day: now.day,
+        title: '${DateUtilsTr.formatDayMonthWeekday(now)} · $activeWorkoutName',
         duration: formattedWorkoutElapsed,
         volume: '${vol.round()} kg',
         items: items,
         exercises: completedExercises,
       ),
     );
-    selectedHistoryDay = 24;
+    selectedHistoryDate = now;
+    focusedHistoryMonth = DateTime(now.year, now.month, 1);
     hasActiveWorkout = false;
     workoutMinimized = false;
     workoutElapsedSeconds = 0;
@@ -734,13 +847,124 @@ class FitRexStore extends ChangeNotifier {
     return vol;
   }
 
-  void selectHistoryDay(int day) {
-    selectedHistoryDay = day;
+  void selectHistoryDate(DateTime dt) {
+    selectedHistoryDate = DateUtilsTr.dateOnly(dt);
     notifyListeners();
   }
 
+  void shiftHistoryMonth(int deltaMonths) {
+    focusedHistoryMonth = DateTime(
+      focusedHistoryMonth.year,
+      focusedHistoryMonth.month + deltaMonths,
+      1,
+    );
+    notifyListeners();
+  }
+
+  bool syncDayIfChanged({DateTime? nowOverride}) {
+    final now = nowOverride ?? DateTime.now();
+    final today = DateUtilsTr.dateOnly(now);
+    final todayKey = DateUtilsTr.toKey(today);
+    if (mealsDateKey == todayKey) return false;
+
+    if (mealsDateKey.isNotEmpty && meals.isNotEmpty) {
+      _upsertCalorieHistory(
+        CalorieHistoryDay(
+          dateKey: mealsDateKey,
+          kcalGoal: kcalGoal,
+          meals: List<MealEntry>.from(meals),
+        ),
+      );
+    }
+    mealsDateKey = todayKey;
+    meals = [];
+    kcalGoal = baseKcalGoal;
+    pGoal = basePGoal;
+    cGoal = baseCGoal;
+    fGoal = baseFGoal;
+    workoutFinishedToday = false;
+    selectedHistoryDate = today;
+    focusedHistoryMonth = DateTime(today.year, today.month, 1);
+    _save();
+    notifyListeners();
+    return true;
+  }
+
+  void onAppResumed() {
+    syncDayIfChanged();
+    _scheduleMidnightReset();
+  }
+
+  void _scheduleMidnightReset() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1, 0, 0, 1);
+    _midnightTimer = Timer(nextMidnight.difference(now), () {
+      syncDayIfChanged();
+      _scheduleMidnightReset();
+    });
+  }
+
   void addMeal(MealEntry meal) {
+    syncDayIfChanged();
     meals.add(meal);
+    _save();
+    notifyListeners();
+  }
+
+  void updateNutritionGoals({
+    required int kcal,
+    required int protein,
+    required int carbs,
+    required int fat,
+  }) {
+    baseKcalGoal = kcal.clamp(800, 10000);
+    basePGoal = protein.clamp(10, 500);
+    baseCGoal = carbs.clamp(10, 1000);
+    baseFGoal = fat.clamp(10, 400);
+    kcalGoal = baseKcalGoal;
+    pGoal = basePGoal;
+    cGoal = baseCGoal;
+    fGoal = baseFGoal;
+    _save();
+    notifyListeners();
+  }
+
+  void removeMealAt(int index) {
+    if (index < 0 || index >= meals.length) return;
+    meals.removeAt(index);
+    _save();
+    notifyListeners();
+  }
+
+  void addRoutineMeal(MealEntry meal) {
+    routineMeals.add(meal);
+    _save();
+    notifyListeners();
+  }
+
+  void removeRoutineMealAt(int index) {
+    if (index < 0 || index >= routineMeals.length) return;
+    routineMeals.removeAt(index);
+    _save();
+    notifyListeners();
+  }
+
+  void _upsertCalorieHistory(CalorieHistoryDay entry) {
+    calorieHistory.removeWhere((d) => d.dateKey == entry.dateKey);
+    calorieHistory.add(entry);
+    calorieHistory.sort((a, b) => b.dateKey.compareTo(a.dateKey));
+  }
+
+  void archiveMealsForDate(String dateKey, List<MealEntry> dayMeals, {int? goal}) {
+    if (dateKey.isEmpty || dayMeals.isEmpty) return;
+    _upsertCalorieHistory(
+      CalorieHistoryDay(
+        dateKey: dateKey,
+        kcalGoal: goal ?? kcalGoal,
+        meals: List<MealEntry>.from(dayMeals),
+      ),
+    );
     _save();
     notifyListeners();
   }
@@ -785,6 +1009,7 @@ class FitRexStore extends ChangeNotifier {
   void dispose() {
     _restTimer?.cancel();
     _workoutTimer?.cancel();
+    _midnightTimer?.cancel();
     super.dispose();
   }
 }
