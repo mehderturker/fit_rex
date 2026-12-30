@@ -257,4 +257,27 @@ void main() {
     expect(picked!.sets[2].kg, 120);
     expect(picked!.sets[2].reps, 4);
   });
+
+  test('Midnight 00:00 day rollover archives meals and resets daily calories', () {
+    final store = FitRexStore();
+    store.updateNutritionGoals(kcal: 2100, protein: 145, carbs: 220, fat: 70);
+    final prevKey = store.mealsDateKey;
+    final prevMealCount = store.meals.length;
+    expect(prevMealCount, greaterThan(0));
+
+    // Simulate clock crossing 00:00 into the next day
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    final midnight = DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 0, 0, 1);
+    final changed = store.syncDayIfChanged(nowOverride: midnight);
+
+    expect(changed, isTrue);
+    expect(store.meals, isEmpty);
+    expect(store.totalKcal, 0);
+    expect(store.kcalGoal, 2100);
+    expect(store.pGoal, 145);
+    expect(store.mealsDateKey, DateUtilsTr.toKey(DateUtilsTr.dateOnly(midnight)));
+
+    final archived = store.calorieHistory.firstWhere((d) => d.dateKey == prevKey);
+    expect(archived.meals.length, prevMealCount);
+  });
 }
