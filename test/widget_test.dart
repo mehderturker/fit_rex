@@ -391,8 +391,12 @@ void main() {
     expect(find.text('Alt Karın (Lower Abs)'), findsOneWidget);
   });
 
-  test('All 25 motion types and equipment overrides resolve to media slugs', () {
+  test('Exact equipment animations resolve and mismatched exercises return null', () {
     expect(kCustomMotionMediaSlugs.length, ExerciseMotionType.values.length);
+    expect(
+      resolveCustomMediaSlug('Barbell Bench Press', ExerciseMotionType.benchPress),
+      'barbell_bench_press',
+    );
     expect(
       resolveCustomMediaSlug('Seated Leg Curl', ExerciseMotionType.legCurl),
       'leg_curl',
@@ -429,6 +433,12 @@ void main() {
       resolveCustomMediaSlug('Romanian Deadlift (RDL)', ExerciseMotionType.deadlift),
       'romanian_deadlift',
     );
+    expect(hasExactExerciseAnimation('Hammer Curl'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Hammer Curl', ExerciseMotionType.bicepsCurl),
+      isNull,
+    );
+    expect(hasExactExerciseAnimation('Smith Machine Squat'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
