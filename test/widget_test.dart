@@ -390,4 +390,44 @@ void main() {
     expect(find.text('Üst Karın (Upper Abs)'), findsOneWidget);
     expect(find.text('Alt Karın (Lower Abs)'), findsOneWidget);
   });
+
+  test('All 25 motion types and equipment overrides resolve to media slugs', () {
+    expect(kCustomMotionMediaSlugs.length, ExerciseMotionType.values.length);
+    expect(
+      resolveCustomMediaSlug('Seated Leg Curl', ExerciseMotionType.legCurl),
+      'leg_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Flat Dumbbell Press', ExerciseMotionType.benchPress),
+      'dumbbell_bench_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Seated Dumbbell Shoulder Press', ExerciseMotionType.overheadPress),
+      'dumbbell_shoulder_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Barbell Biceps Curl', ExerciseMotionType.bicepsCurl),
+      'barbell_biceps_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Cable Biceps Curl', ExerciseMotionType.bicepsCurl),
+      'cable_biceps_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Cable Crossover', ExerciseMotionType.chestFly),
+      'cable_crossover',
+    );
+    expect(
+      resolveCustomMediaSlug('Dumbbell Goblet Squat', ExerciseMotionType.squat),
+      'goblet_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Chest Press Machine', ExerciseMotionType.benchPress),
+      'machine_chest_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Romanian Deadlift (RDL)', ExerciseMotionType.deadlift),
+      'romanian_deadlift',
+    );
+  });
 }
