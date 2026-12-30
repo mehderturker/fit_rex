@@ -367,7 +367,27 @@ void main() {
 
     await tester.tap(find.text('Üst Göğüs (Clavicular)'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('ANATOMİK ODAK:'), findsOneWidget);
 
-    expect(find.text('ANATOMİK ODAK: ÜST GÖĞÜS (CLAVICULAR)'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sırt'));
+    await tester.pumpAndSettle();
+    expect(find.text('SIRT · 4 ALT BÖLGE'), findsOneWidget);
+    expect(find.text('Üst Trapez (Upper Trapezius)'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(find.text('Orta Sırt & Rhomboid (Mid-Back)'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Karın'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Karın'));
+    await tester.pumpAndSettle();
+    expect(find.text('KARIN · 4 ALT BÖLGE'), findsOneWidget);
+    expect(find.text('Üst Karın (Upper Abs)'), findsOneWidget);
+    expect(find.text('Alt Karın (Lower Abs)'), findsOneWidget);
   });
 }
