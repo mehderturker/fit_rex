@@ -4,6 +4,7 @@ import '../models/fit_rex_models.dart';
 import '../state/fit_rex_store.dart';
 import '../theme/app_theme.dart';
 import '../utils/workout_validators.dart';
+import '../widgets/exercise_animation_view.dart';
 import '../widgets/swipe_to_reveal_delete.dart';
 
 class RegionsPickerPage extends StatefulWidget {
@@ -565,8 +566,21 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Nasıl Yapılır?',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => showExerciseDemoSheet(
+                      context,
+                      name: ex.name,
+                      region: region.name,
+                      meta: '${region.name} · ${ex.equipment}',
+                    ),
+                    icon: const Icon(Icons.play_circle_outline_rounded,
+                        color: FitRexColors.gold, size: 22),
+                  ),
                   if (!widget.isBrowseOnly) ...[
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 4),
                     ElevatedButton(
                       onPressed: () => _openPickSheet(region, ex),
                       style: ElevatedButton.styleFrom(
@@ -663,7 +677,13 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                 Text(ex.name,
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
+                ExerciseAnimationView(
+                  exerciseName: ex.name,
+                  region: region.name,
+                  height: 118,
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(

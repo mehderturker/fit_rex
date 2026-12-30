@@ -8,6 +8,7 @@ import 'package:fit_rex/state/fit_rex_store.dart';
 import 'package:fit_rex/theme/app_theme.dart';
 import 'package:fit_rex/utils/date_utils_tr.dart';
 import 'package:fit_rex/utils/workout_validators.dart';
+import 'package:fit_rex/widgets/exercise_animation_view.dart';
 
 void main() {
   testWidgets('FitRexApp renders 4 navigation tabs', (WidgetTester tester) async {
@@ -226,13 +227,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('+ Seç').first);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(ExerciseAnimationView), findsOneWidget);
 
     // Top 3 fields: Set Sayısı *, Tekrar *, Ağırlık (kg)
     await tester.enterText(find.byType(TextField).at(0), '3');
     await tester.enterText(find.byType(TextField).at(1), '8');
     await tester.enterText(find.byType(TextField).at(2), '100');
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('1. Set'), findsOneWidget);
     expect(find.text('2. Set'), findsOneWidget);
@@ -243,8 +247,10 @@ void main() {
     await tester.enterText(find.byType(TextField).at(6), '5');
     await tester.enterText(find.byType(TextField).at(7), '120');
     await tester.enterText(find.byType(TextField).at(8), '4');
-    await tester.pumpAndSettle();
+    await tester.pump();
 
+    await tester.ensureVisible(find.text('Antrenmana Ekle +'));
+    await tester.pump();
     await tester.tap(find.text('Antrenmana Ekle +'));
     await tester.pumpAndSettle();
 
@@ -300,5 +306,28 @@ void main() {
     await tester.tap(find.text('6 Haşlanmış Yumurta'));
     await tester.pumpAndSettle();
     expect(find.text('2290'), findsOneWidget);
+  });
+
+  test('classifyExerciseMotion maps exercises to expected motion patterns', () {
+    expect(
+      classifyExerciseMotion('Barbell Bench Press', 'Göğüs').motion,
+      ExerciseMotionType.benchPress,
+    );
+    expect(
+      classifyExerciseMotion('Barbell Back Squat', 'Bacak').motion,
+      ExerciseMotionType.squat,
+    );
+    expect(
+      classifyExerciseMotion('Lat Pulldown', 'Sırt').motion,
+      ExerciseMotionType.latPulldown,
+    );
+    expect(
+      classifyExerciseMotion('EZ-Bar Biceps Curl', 'Biceps').motion,
+      ExerciseMotionType.bicepsCurl,
+    );
+    expect(
+      classifyExerciseMotion('Plank', 'Karın').motion,
+      ExerciseMotionType.plank,
+    );
   });
 }
