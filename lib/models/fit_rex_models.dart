@@ -294,6 +294,7 @@ class BodyRegion {
   final String name;
   final String subtitle;
   final String emoji;
+  final String parentGroup;
   final List<RegionExercise> exercises;
 
   const BodyRegion({
@@ -301,6 +302,7 @@ class BodyRegion {
     required this.name,
     required this.subtitle,
     required this.emoji,
+    this.parentGroup = '',
     required this.exercises,
   });
 }

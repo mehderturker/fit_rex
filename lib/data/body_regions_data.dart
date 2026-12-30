@@ -298,6 +298,7 @@ const List<BodyRegion> kBodyRegions = [
 const List<BodyRegion> kAdvancedBodyRegions = [
   BodyRegion(
     id: 'adv_upper_chest',
+    parentGroup: 'Göğüs',
     name: 'Üst Göğüs (Clavicular)',
     subtitle: 'Göğüs · Üst bölge itiş & açış',
     emoji: '🫁',
@@ -315,6 +316,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_mid_chest',
+    parentGroup: 'Göğüs',
     name: 'Orta / Normal Göğüs (Sternal)',
     subtitle: 'Göğüs · Düz sehpa & makine',
     emoji: '🫁',
@@ -337,6 +339,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_lower_chest',
+    parentGroup: 'Göğüs',
     name: 'Alt Göğüs (Lower Chest)',
     subtitle: 'Göğüs · Decline, dips & kablo',
     emoji: '🫁',
@@ -355,6 +358,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_lats',
+    parentGroup: 'Sırt',
     name: 'Kanat (Latissimus Dorsi)',
     subtitle: 'Sırt · Genişlik odaklı çekişler',
     emoji: '🦍',
@@ -373,6 +377,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_mid_back',
+    parentGroup: 'Sırt',
     name: 'Orta Sırt & Trapez',
     subtitle: 'Sırt · Kalınlık & kürek çekişleri',
     emoji: '🦍',
@@ -395,6 +400,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_lower_back',
+    parentGroup: 'Sırt',
     name: 'Alt Sırt (Erector Spinae)',
     subtitle: 'Sırt · Bel & kalça menteşesi',
     emoji: '🦍',
@@ -409,6 +415,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_front_delt',
+    parentGroup: 'Omuz',
     name: 'Ön Omuz (Anterior Delt)',
     subtitle: 'Omuz · Baş üstü itişler & ön açış',
     emoji: '🛡️',
@@ -431,6 +438,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_side_delt',
+    parentGroup: 'Omuz',
     name: 'Yan Omuz (Lateral Delt)',
     subtitle: 'Omuz · Genişlik açışları',
     emoji: '🛡️',
@@ -445,6 +453,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_rear_delt',
+    parentGroup: 'Omuz',
     name: 'Arka Omuz (Posterior Delt)',
     subtitle: 'Omuz · Postür & arka baş',
     emoji: '🛡️',
@@ -459,6 +468,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_biceps_long',
+    parentGroup: 'Ön Kol (Biceps)',
     name: 'Biceps Uzun Baş (Long Head)',
     subtitle: 'Ön Kol · Kol geride / esneme odaklı',
     emoji: '💪',
@@ -473,6 +483,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_biceps_short',
+    parentGroup: 'Ön Kol (Biceps)',
     name: 'Biceps Kısa Baş (Short Head)',
     subtitle: 'Ön Kol · Kol önde / pik odaklı',
     emoji: '💪',
@@ -494,6 +505,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_brachialis',
+    parentGroup: 'Ön Kol (Biceps)',
     name: 'Brachialis & Ön Kol',
     subtitle: 'Ön Kol · Çekiç & pronasyon',
     emoji: '💪',
@@ -508,6 +520,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_triceps_long',
+    parentGroup: 'Arka Kol (Triceps)',
     name: 'Triceps Uzun Baş (Long Head)',
     subtitle: 'Arka Kol · Baş üstü & eğik esneme',
     emoji: '🔥',
@@ -526,6 +539,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_triceps_lat',
+    parentGroup: 'Arka Kol (Triceps)',
     name: 'Triceps Yan Baş (Lateral Head)',
     subtitle: 'Arka Kol · İtiş (Pushdown)',
     emoji: '🔥',
@@ -545,6 +559,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_triceps_med',
+    parentGroup: 'Arka Kol (Triceps)',
     name: 'Triceps Medial Baş (Medial Head)',
     subtitle: 'Arka Kol · Ters tutuş & bileşik itiş',
     emoji: '🔥',
@@ -560,6 +575,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_quads',
+    parentGroup: 'Bacak',
     name: 'Ön Bacak & İç Bacak (Quads & Adductors)',
     subtitle: 'Bacak · Diz ekstansiyonu & squatlar',
     emoji: '🦵',
@@ -594,6 +610,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_hams_glutes',
+    parentGroup: 'Bacak',
     name: 'Arka Bacak & Kalça (Hamstring / Glute)',
     subtitle: 'Bacak · Kalça menteşesi & izolasyon',
     emoji: '🦵',
@@ -625,6 +642,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_calves',
+    parentGroup: 'Bacak',
     name: 'Kalf (Gastrocnemius & Soleus)',
     subtitle: 'Bacak · Alt bacak',
     emoji: '🦵',
@@ -639,6 +657,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_core_abs',
+    parentGroup: 'Karın',
     name: 'Üst & Alt Karın (Rectus Abdominis)',
     subtitle: 'Karın · Fleksiyon & pelvis kaldırma',
     emoji: '⚡',
@@ -662,6 +681,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_core_obliques',
+    parentGroup: 'Karın',
     name: 'Oblikler (Yan Karın)',
     subtitle: 'Karın · Rotasyon & anti-rotasyon',
     emoji: '⚡',
@@ -683,6 +703,7 @@ const List<BodyRegion> kAdvancedBodyRegions = [
   ),
   BodyRegion(
     id: 'adv_core_deep',
+    parentGroup: 'Karın',
     name: 'Derin Core & Stabilite',
     subtitle: 'Karın · Anti-ekstansiyon & izometrik',
     emoji: '⚡',

@@ -29,6 +29,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
   String? _selectedRegionId;
   String _query = '';
   bool _advancedMode = false;
+  String _selectedParentGroup = 'Tümü';
   final List<WorkoutExercise> _addedExercises = [];
 
   @override
@@ -388,14 +389,30 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
   }
 
   Widget _buildRegionsList() {
+    const parentGroups = [
+      'Tümü',
+      'Göğüs',
+      'Sırt',
+      'Omuz',
+      'Ön Kol (Biceps)',
+      'Arka Kol (Triceps)',
+      'Bacak',
+      'Karın',
+    ];
     final activeList = _advancedMode ? kAdvancedBodyRegions : kBodyRegions;
     final filtered = activeList.where((r) {
+      if (_advancedMode &&
+          _selectedParentGroup != 'Tümü' &&
+          r.parentGroup != _selectedParentGroup) {
+        return false;
+      }
       if (_query.isEmpty) return true;
       final q = _query.toLowerCase();
       final list = _advancedMode
           ? r.exercises
           : widget.store.exercisesForRegion(r.id);
       return r.name.toLowerCase().contains(q) ||
+          r.parentGroup.toLowerCase().contains(q) ||
           list.any((e) => e.name.toLowerCase().contains(q));
     }).toList();
 
@@ -428,6 +445,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                     active: !_advancedMode,
                     onTap: () => setState(() {
                       _advancedMode = false;
+                      _selectedParentGroup = 'Tümü';
                       _selectedRegionId = null;
                     }),
                   ),
@@ -436,6 +454,7 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
                     active: _advancedMode,
                     onTap: () => setState(() {
                       _advancedMode = true;
+                      _selectedParentGroup = 'Tümü';
                       _selectedRegionId = null;
                     }),
                   ),
@@ -453,73 +472,133 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
           ),
         ),
         const SizedBox(height: 12),
-        ...filtered.map((region) {
-          final count = _advancedMode
-              ? region.exercises.length
-              : widget.store.exercisesForRegion(region.id).length;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => setState(() => _selectedRegionId = region.id),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: FitRexColors.cardAlt,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: FitRexColors.border),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(region.emoji, style: const TextStyle(fontSize: 21)),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(region.name,
-                                style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 2),
-                            Text(region.subtitle,
-                                style: const TextStyle(
-                                    color: FitRexColors.muted, fontSize: 12.5)),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: FitRexColors.gold.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          '$count hareket',
-                          style: const TextStyle(
-                            color: FitRexColors.gold,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right_rounded, color: FitRexColors.muted),
-                    ],
+        if (_advancedMode) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: parentGroups.map((group) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: _ModePill(
+                    label: group,
+                    active: _selectedParentGroup == group,
+                    onTap: () => setState(() => _selectedParentGroup = group),
                   ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (filtered.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Center(
+              child: Text(
+                'Aramanıza uygun bölge veya hareket bulunamadı.',
+                style: TextStyle(color: FitRexColors.muted, fontSize: 13),
+              ),
+            ),
+          ),
+        ..._buildGroupedRegionCards(filtered),
+      ],
+    );
+  }
+
+  List<Widget> _buildGroupedRegionCards(List<BodyRegion> regions) {
+    final items = <Widget>[];
+    String? currentGroup;
+    for (final region in regions) {
+      if (_advancedMode &&
+          region.parentGroup.isNotEmpty &&
+          region.parentGroup != currentGroup) {
+        currentGroup = region.parentGroup;
+        final groupCount =
+            regions.where((r) => r.parentGroup == currentGroup).length;
+        items.add(
+          Padding(
+            padding: EdgeInsets.only(top: items.isEmpty ? 2 : 10, bottom: 8),
+            child: Text(
+              '${currentGroup.toUpperCase()} · $groupCount ALT BÖLGE',
+              style: const TextStyle(
+                color: FitRexColors.gold,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.7,
+              ),
+            ),
+          ),
+        );
+      }
+      final count = _advancedMode
+          ? region.exercises.length
+          : widget.store.exercisesForRegion(region.id).length;
+      items.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _selectedRegionId = region.id),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: FitRexColors.cardAlt,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: FitRexColors.border),
+                      ),
+                      alignment: Alignment.center,
+                      child:
+                          Text(region.emoji, style: const TextStyle(fontSize: 21)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(region.name,
+                              style: const TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text(region.subtitle,
+                              style: const TextStyle(
+                                  color: FitRexColors.muted, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: FitRexColors.gold.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '$count hareket',
+                        style: const TextStyle(
+                          color: FitRexColors.gold,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right_rounded,
+                        color: FitRexColors.muted),
+                  ],
                 ),
               ),
             ),
-          );
-        }),
-      ],
-    );
+          ),
+        ),
+      );
+    }
+    return items;
   }
 
   Widget _buildRegionDetail(BodyRegion region) {
@@ -529,6 +608,48 @@ class _RegionsPickerPageState extends State<RegionsPickerPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
+        if (_advancedMode)
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: FitRexColors.gold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: FitRexColors.gold.withValues(alpha: 0.45)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(region.emoji, style: const TextStyle(fontSize: 22)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ANATOMİK ODAK: ${region.name.toUpperCase()}',
+                        style: const TextStyle(
+                          color: FitRexColors.gold,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        region.subtitle,
+                        style: const TextStyle(
+                          color: FitRexColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ...exercises.map((ex) {
           final card = Card(
             child: Padding(
