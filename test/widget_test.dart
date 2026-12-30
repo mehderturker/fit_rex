@@ -335,4 +335,39 @@ void main() {
     expect(bench.activation.secondary, containsAll(['Ön Omuz', 'Arka Kol']));
     expect(bench.activation.stabilizer, ['Karın']);
   });
+
+  testWidgets('RegionsPickerPage Gelişmiş mode groups sub-regions by parent muscle group',
+      (WidgetTester tester) async {
+    final store = FitRexStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RegionsPickerPage(
+          store: store,
+          isBrowseOnly: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gelişmiş'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tümü'), findsOneWidget);
+    expect(find.text('Göğüs'), findsOneWidget);
+    expect(find.text('Arka Kol (Triceps)'), findsOneWidget);
+    expect(find.text('GÖĞÜS · 3 ALT BÖLGE'), findsOneWidget);
+
+    await tester.tap(find.text('Göğüs'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Üst Göğüs (Clavicular)'), findsOneWidget);
+    expect(find.text('Orta / Normal Göğüs (Sternal)'), findsOneWidget);
+    expect(find.text('Alt Göğüs (Lower Chest)'), findsOneWidget);
+    expect(find.text('Latissimus Dorsi (Kanat)'), findsNothing);
+
+    await tester.tap(find.text('Üst Göğüs (Clavicular)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ANATOMİK ODAK: ÜST GÖĞÜS (CLAVICULAR)'), findsOneWidget);
+  });
 }
