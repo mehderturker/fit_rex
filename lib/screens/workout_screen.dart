@@ -400,6 +400,7 @@ class WorkoutScreen extends StatelessWidget {
         else
           ...List.generate(store.exercises.length, (ei) {
             final ex = store.exercises[ei];
+            final rec = store.recordForExercise(ex.name);
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
@@ -411,10 +412,53 @@ class WorkoutScreen extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(ex.name,
-                                style: const TextStyle(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w800)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(ex.name,
+                                    style: const TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w800)),
+                                if (rec != null) ...[
+                                  const SizedBox(height: 3),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(6),
+                                    onTap: () => _openExerciseStatsSheet(
+                                        context, store, ex.name, rec),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: FitRexColors.gold
+                                            .withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        'PR: ${rec.maxKg % 1 == 0 ? rec.maxKg.toInt() : rec.maxKg} kg × ${rec.repsAtMaxKg}',
+                                        style: const TextStyle(
+                                          color: FitRexColors.gold,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Hareket Notu',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () => _openExerciseNoteDialog(
+                                context, ei, ex.name, ex.note),
+                            icon: Icon(
+                              Icons.sticky_note_2_outlined,
+                              color: ex.note.isNotEmpty
+                                  ? FitRexColors.gold
+                                  : FitRexColors.muted,
+                              size: 20,
+                            ),
                           ),
                           if (hasExactExerciseAnimation(ex.name))
                             IconButton(
@@ -434,6 +478,27 @@ class WorkoutScreen extends StatelessWidget {
                             ),
                         ],
                       ),
+                      if (ex.note.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: FitRexColors.cardAlt,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: FitRexColors.border),
+                          ),
+                          child: Text(
+                            ex.note,
+                            style: const TextStyle(
+                              color: FitRexColors.muted,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 8),
                       ...List.generate(ex.sets.length, (si) {
                         final s = ex.sets[si];
@@ -456,6 +521,8 @@ class WorkoutScreen extends StatelessWidget {
                           onToggleDone: () => store.toggleSetDone(ei, si),
                           onOpenNote: () =>
                               _openNoteDialog(context, ei, si, s.note),
+                          onCycleSetType: () => store.cycleSetType(ei, si),
+                          isNewPr: store.isNewPrSet(ex.name, s),
                         );
                         return Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -1361,6 +1428,122 @@ class WorkoutScreen extends StatelessWidget {
     );
   }
 
+  void _openExerciseNoteDialog(
+      BuildContext context, int exIndex, String name, String currentNote) {
+    final ctrl = TextEditingController(text: currentNote);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: FitRexColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: FitRexColors.border),
+        ),
+        title: Text('$name · Not',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+        content: TextField(
+          controller: ctrl,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'Örn: Sehpa 3. delik, kontrollü iniş...',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal',
+                style: TextStyle(color: FitRexColors.muted)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              store.updateExerciseNote(exIndex, ctrl.text);
+              Navigator.pop(ctx);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: FitRexColors.gold,
+              foregroundColor: const Color(0xFF111317),
+            ),
+            child: const Text('Kaydet',
+                style: TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openExerciseStatsSheet(BuildContext context, FitRexStore store,
+      String name, ExerciseRecord rec) {
+    final maxKgStr =
+        rec.maxKg % 1 == 0 ? '${rec.maxKg.toInt()}' : '${rec.maxKg}';
+    final est1RmStr = rec.bestEstimated1RM.toStringAsFixed(1);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: FitRexColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'HAREKET İSTATİSTİĞİ & PR',
+              style: TextStyle(
+                color: FitRexColors.gold,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(name,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _ExerciseStatTile(
+                    label: 'Max Ağırlık',
+                    value: '$maxKgStr kg × ${rec.repsAtMaxKg}',
+                    highlight: true,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ExerciseStatTile(
+                    label: 'Tahmini 1RM',
+                    value: '$est1RmStr kg',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _ExerciseStatTile(
+                    label: 'Toplam Set',
+                    value: '${rec.totalSets}',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ExerciseStatTile(
+                    label: 'Son Antrenman',
+                    value: rec.lastDateKey,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   static String _formatSec(int sec) {
     final m = (sec ~/ 60).toString().padLeft(2, '0');
     final s = (sec % 60).toString().padLeft(2, '0');
@@ -1516,6 +1699,58 @@ void confirmAndFinishWorkout(
   doFinish();
 }
 
+class _ExerciseStatTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool highlight;
+
+  const _ExerciseStatTile({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: highlight
+            ? FitRexColors.gold.withValues(alpha: 0.14)
+            : FitRexColors.cardAlt,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: highlight
+              ? FitRexColors.gold.withValues(alpha: 0.4)
+              : FitRexColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: FitRexColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              color: highlight ? FitRexColors.gold : FitRexColors.text,
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SetRowWidget extends StatefulWidget {
   final int index;
   final WorkoutSet set;
@@ -1529,6 +1764,8 @@ class _SetRowWidget extends StatefulWidget {
   final ValueChanged<int> onRepsChanged;
   final VoidCallback onToggleDone;
   final VoidCallback onOpenNote;
+  final VoidCallback onCycleSetType;
+  final bool isNewPr;
 
   const _SetRowWidget({
     super.key,
@@ -1544,6 +1781,8 @@ class _SetRowWidget extends StatefulWidget {
     required this.onRepsChanged,
     required this.onToggleDone,
     required this.onOpenNote,
+    required this.onCycleSetType,
+    this.isNewPr = false,
   });
 
   @override
@@ -1606,6 +1845,32 @@ class _SetRowWidgetState extends State<_SetRowWidget> {
     super.dispose();
   }
 
+  String _setTypeShort(String t) {
+    switch (t) {
+      case 'warmup':
+        return 'W';
+      case 'drop':
+        return 'D';
+      case 'failure':
+        return 'F';
+      default:
+        return 'N';
+    }
+  }
+
+  Color _setTypeColor(String t) {
+    switch (t) {
+      case 'warmup':
+        return const Color(0xFFF59E0B);
+      case 'drop':
+        return const Color(0xFF38BDF8);
+      case 'failure':
+        return const Color(0xFFEF4444);
+      default:
+        return FitRexColors.muted;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.set;
@@ -1627,13 +1892,61 @@ class _SetRowWidgetState extends State<_SetRowWidget> {
         children: [
           Row(
             children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: widget.onCycleSetType,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  margin: const EdgeInsets.only(right: 7),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _setTypeColor(s.setType).withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                        color:
+                            _setTypeColor(s.setType).withValues(alpha: 0.45)),
+                  ),
+                  child: Text(
+                    _setTypeShort(s.setType),
+                    style: TextStyle(
+                      color: _setTypeColor(s.setType),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Set ${widget.index + 1}',
-                        style: const TextStyle(
-                            fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        Text('Set ${widget.index + 1}',
+                            style: const TextStyle(
+                                fontSize: 13.5, fontWeight: FontWeight.w700)),
+                        if (widget.isNewPr) ...[
+                          const SizedBox(width: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: FitRexColors.gold.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: const Text(
+                              'PR',
+                              style: TextStyle(
+                                color: FitRexColors.gold,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                     Text('Prev: ${s.prev}',
                         style: const TextStyle(
                             color: FitRexColors.muted, fontSize: 11)),

@@ -485,4 +485,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('PROGRAMI DÜZENLE'), findsOneWidget);
   });
+
+  test('Routine meal edit, set types, exercise notes, and PR records work', () {
+    final store = FitRexStore();
+
+    // #5 Routine meal update
+    final initialCount = store.routineMeals.length;
+    expect(initialCount, greaterThan(0));
+    store.updateRoutineMealAt(
+      0,
+      const MealEntry(
+        name: '8 Haşlanmış Yumurta',
+        kcal: 600,
+        protein: 48,
+        carbs: 4,
+        fat: 40,
+      ),
+    );
+    expect(store.routineMeals.length, initialCount);
+    expect(store.routineMeals.first.name, '8 Haşlanmış Yumurta');
+
+    // #4 Set type cycling & exercise note
+    store.startNewWorkout('Test');
+    store.addExercise(
+      name: 'Barbell Bench Press',
+      region: 'Göğüs',
+      meta: 'Göğüs · Barbell',
+      setCount: 1,
+      reps: 8,
+      kg: 80,
+    );
+    expect(store.exercises.first.sets.first.setType, 'normal');
+    store.cycleSetType(0, 0);
+    expect(store.exercises.first.sets.first.setType, 'warmup');
+    store.cycleSetType(0, 0);
+    expect(store.exercises.first.sets.first.setType, 'drop');
+    store.cycleSetType(0, 0);
+    expect(store.exercises.first.sets.first.setType, 'failure');
+    store.cycleSetType(0, 0);
+    expect(store.exercises.first.sets.first.setType, 'normal');
+
+    store.updateExerciseNote(0, 'Sehpa 3. delik');
+    expect(store.exercises.first.note, 'Sehpa 3. delik');
+
+    // #2 PR record computation
+    store.toggleSetDone(0, 0);
+    expect(store.isNewPrSet('Barbell Bench Press', store.exercises.first.sets.first), isTrue);
+    store.finishWorkout();
+    final rec = store.recordForExercise('Barbell Bench Press');
+    expect(rec, isNotNull);
+    expect(rec!.maxKg, 80);
+    expect(rec.repsAtMaxKg, 8);
+    expect(rec.bestEstimated1RM, greaterThan(80));
+  });
 }

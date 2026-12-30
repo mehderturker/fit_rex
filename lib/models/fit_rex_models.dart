@@ -4,6 +4,7 @@ class WorkoutSet {
   int reps;
   bool done;
   String note;
+  String setType; // 'normal', 'warmup', 'drop', 'failure'
 
   WorkoutSet({
     required this.prev,
@@ -11,12 +12,14 @@ class WorkoutSet {
     required this.reps,
     this.done = false,
     this.note = '',
+    this.setType = 'normal',
   });
 
   WorkoutSet copyReset() => WorkoutSet(
         prev: '${kg == kg.roundToDouble() ? kg.toInt() : kg} kg × $reps',
         kg: kg,
         reps: reps,
+        setType: setType,
       );
 
   Map<String, dynamic> toJson() => {
@@ -25,6 +28,7 @@ class WorkoutSet {
         'reps': reps,
         'done': done,
         'note': note,
+        'setType': setType,
       };
 
   factory WorkoutSet.fromJson(Map<String, dynamic> json) => WorkoutSet(
@@ -33,6 +37,7 @@ class WorkoutSet {
         reps: (json['reps'] as num?)?.toInt() ?? 10,
         done: json['done'] as bool? ?? false,
         note: json['note'] as String? ?? '',
+        setType: json['setType'] as String? ?? 'normal',
       );
 }
 
@@ -41,6 +46,7 @@ class WorkoutExercise {
   final String region;
   final String meta;
   final bool isTimeBased;
+  String note;
   final List<WorkoutSet> sets;
 
   WorkoutExercise({
@@ -48,6 +54,7 @@ class WorkoutExercise {
     required this.region,
     required this.meta,
     this.isTimeBased = false,
+    this.note = '',
     required this.sets,
   });
 
@@ -56,6 +63,7 @@ class WorkoutExercise {
         region: region,
         meta: meta,
         isTimeBased: isTimeBased,
+        note: note,
         sets: sets.map((s) => s.copyReset()).toList(),
       );
 
@@ -64,6 +72,7 @@ class WorkoutExercise {
         'region': region,
         'meta': meta,
         'isTimeBased': isTimeBased,
+        'note': note,
         'sets': sets.map((s) => s.toJson()).toList(),
       };
 
@@ -72,10 +81,29 @@ class WorkoutExercise {
         region: json['region'] as String? ?? 'Genel',
         meta: json['meta'] as String? ?? '',
         isTimeBased: json['isTimeBased'] as bool? ?? false,
+        note: json['note'] as String? ?? '',
         sets: ((json['sets'] as List?) ?? [])
             .map((e) => WorkoutSet.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList(),
       );
+}
+
+class ExerciseRecord {
+  final String exerciseName;
+  final double maxKg;
+  final int repsAtMaxKg;
+  final double bestEstimated1RM;
+  final int totalSets;
+  final String lastDateKey;
+
+  const ExerciseRecord({
+    required this.exerciseName,
+    required this.maxKg,
+    required this.repsAtMaxKg,
+    required this.bestEstimated1RM,
+    required this.totalSets,
+    required this.lastDateKey,
+  });
 }
 
 class SavedWorkout {
