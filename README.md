@@ -26,7 +26,7 @@
 
 ---
 
-## Teknoloji Yığını
+## Kullanılan Teknolojiler
 
 - **Mevcut MVP (Cihaz İçi / Sunucusuz):** Flutter (Dart), `shared_preferences` ile yerel kalıcı depolama.
 - **Planlanan Sunucu Mimarisi (Faz 2):** Python (FastAPI), PostgreSQL, KVKK uyumlu şifreli veri iletişimi.
@@ -53,4 +53,4 @@ flutter run
 
 ## Geliştirici
 
-- **Türker Mehder** — Mobil (Flutter) & Ürün Geliştirme
+- **Türker Mehder** 
