@@ -433,9 +433,21 @@ void main() {
       resolveCustomMediaSlug('Romanian Deadlift (RDL)', ExerciseMotionType.deadlift),
       'romanian_deadlift',
     );
-    expect(hasExactExerciseAnimation('Hammer Curl'), isFalse);
     expect(
       resolveCustomMediaSlug('Hammer Curl', ExerciseMotionType.bicepsCurl),
+      'hammer_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Face Pull', ExerciseMotionType.bentOverRow),
+      'face_pull',
+    );
+    expect(
+      resolveCustomMediaSlug('Bulgarian Split Squat', ExerciseMotionType.squat),
+      'bulgarian_split_squat',
+    );
+    expect(hasExactExerciseAnimation('Reverse Pec Deck Fly'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Reverse Pec Deck Fly', ExerciseMotionType.bentOverRow),
       isNull,
     );
     expect(hasExactExerciseAnimation('Smith Machine Squat'), isFalse);
