@@ -445,12 +445,19 @@ void main() {
       resolveCustomMediaSlug('Bulgarian Split Squat', ExerciseMotionType.squat),
       'bulgarian_split_squat',
     );
-    expect(hasExactExerciseAnimation('Reverse Pec Deck Fly'), isFalse);
     expect(
       resolveCustomMediaSlug('Reverse Pec Deck Fly', ExerciseMotionType.bentOverRow),
-      isNull,
+      'reverse_pec_deck_fly',
     );
-    expect(hasExactExerciseAnimation('Smith Machine Squat'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Smith Machine Squat', ExerciseMotionType.squat),
+      'smith_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Ab Wheel Rollout', ExerciseMotionType.plank),
+      'ab_wheel_rollout',
+    );
+    expect(hasExactExerciseAnimation('Sissy Squat'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
