@@ -845,6 +845,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'smith machine incline bench press': 'incline_barbell_bench_press',
   'landmine chest press': 'landmine_chest_press',
   'decline barbell bench press': 'decline_bench_press',
+  'decline dumbbell bench press': 'decline_dumbbell_bench_press',
   'smith machine decline bench press': 'decline_bench_press',
   'dumbbell fly': 'chest_fly',
   'incline dumbbell flyes': 'chest_fly',
@@ -867,6 +868,8 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'smith machine squat': 'smith_squat',
   'hack squat': 'hack_squat',
   'pendulum squat': 'pendulum_squat',
+  'belt squat': 'belt_squat',
+  'box jump': 'box_jump',
   'leg press': 'leg_press',
   'single-leg press': 'leg_press',
   'dumbbell goblet squat': 'goblet_squat',
@@ -888,6 +891,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'cable pull-through': 'cable_pull_through',
   'standing calf raise': 'calf_raise',
   'seated calf raise machine': 'seated_calf_raise',
+  'donkey calf raise machine': 'donkey_calf_raise',
   'hip thrust': 'hip_thrust',
   'barbell glute bridge': 'hip_thrust',
   'hip abduction machine': 'hip_abduction',
@@ -916,6 +920,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   't-bar row': 't_bar_row',
   'chest-supported t-bar row': 't_bar_row',
   'barbell shrug': 'barbell_shrug',
+  'cable shrug': 'cable_shrug',
   // Shoulders
   'overhead barbell press (ohp)': 'overhead_press',
   'push press': 'overhead_press',
@@ -928,6 +933,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'barbell upright row': 'barbell_upright_row',
   'cable upright row': 'cable_upright_row',
   'dumbbell front raise': 'front_raise',
+  'barbell front raise': 'barbell_front_raise',
   'face pull': 'face_pull',
   'reverse pec deck fly': 'reverse_pec_deck_fly',
   // Arms
@@ -938,6 +944,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'cable biceps curl': 'cable_biceps_curl',
   'high cable curl': 'cable_biceps_curl',
   'bayesian cable curl': 'bayesian_cable_curl',
+  'barbell drag curl': 'barbell_drag_curl',
   'hammer curl': 'hammer_curl',
   'cross-body hammer curl': 'hammer_curl',
   'preacher curl': 'preacher_curl',
@@ -953,6 +960,8 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'incline ez-bar skull crusher': 'skull_crusher',
   'overhead dumbbell extension': 'overhead_dumbbell_extension',
   'seated dumbbell overhead triceps extension': 'overhead_dumbbell_extension',
+  'cable rope overhead triceps extension': 'cable_rope_overhead_triceps_extension',
+  'overhead cable extension': 'cable_rope_overhead_triceps_extension',
   'close-grip bench press': 'close_grip_bench_press',
   'smith machine close-grip bench press': 'close_grip_bench_press',
   'bench dips': 'bench_dips',
@@ -978,6 +987,8 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'ab wheel rollout': 'ab_wheel_rollout',
   'hanging leg raise': 'leg_raise',
   'hanging knee raise': 'leg_raise',
+  "captain's chair leg raise": 'captains_chair_leg_raise',
+  'dragon flag': 'dragon_flag',
 };
 
 bool hasExactExerciseAnimation(String exerciseName) =>
