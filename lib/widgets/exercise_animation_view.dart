@@ -840,8 +840,6 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'incline machine chest press': 'machine_chest_press',
   'decline machine chest press': 'machine_chest_press',
   'plate-loaded iso-lateral chest press': 'machine_chest_press',
-  'incline barbell bench press': 'incline_press',
-  'smith machine incline bench press': 'incline_press',
   'incline dumbbell press': 'incline_dumbbell_press',
   'decline barbell bench press': 'decline_bench_press',
   'smith machine decline bench press': 'decline_bench_press',
