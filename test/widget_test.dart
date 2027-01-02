@@ -477,7 +477,11 @@ void main() {
       resolveCustomMediaSlug('Side Plank Hip Dip', ExerciseMotionType.plank),
       'side_plank_hip_dip',
     );
-    expect(hasExactExerciseAnimation('Standing Single-Leg Curl'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Standing Single-Leg Curl', ExerciseMotionType.legCurl),
+      'standing_single_leg_curl',
+    );
+    expect(hasExactExerciseAnimation('Resistance Band Squat'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
