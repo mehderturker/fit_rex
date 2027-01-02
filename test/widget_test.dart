@@ -461,7 +461,11 @@ void main() {
       resolveCustomMediaSlug('Sissy Squat', ExerciseMotionType.squat),
       'sissy_squat',
     );
-    expect(hasExactExerciseAnimation('Tate Press'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Tate Press', ExerciseMotionType.skullCrusher),
+      'tate_press',
+    );
+    expect(hasExactExerciseAnimation('Heel Touches'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
