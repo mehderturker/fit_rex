@@ -469,7 +469,11 @@ void main() {
       resolveCustomMediaSlug('Heel Touches', ExerciseMotionType.crunch),
       'heel_touches',
     );
-    expect(hasExactExerciseAnimation('Flutter Kicks'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Flutter Kicks', ExerciseMotionType.legRaise),
+      'flutter_kicks',
+    );
+    expect(hasExactExerciseAnimation('Side Plank Hip Dip'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',

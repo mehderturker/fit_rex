@@ -1039,6 +1039,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'hanging knee raise': 'leg_raise',
   "captain's chair leg raise": 'captains_chair_leg_raise',
   'dragon flag': 'dragon_flag',
+  'flutter kicks': 'flutter_kicks',
   'hanging windshield wiper': 'hanging_windshield_wiper',
   'heel touches': 'heel_touches',
   'l-sit hold': 'l_sit_hold',
