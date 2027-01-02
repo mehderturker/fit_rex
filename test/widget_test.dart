@@ -473,7 +473,11 @@ void main() {
       resolveCustomMediaSlug('Flutter Kicks', ExerciseMotionType.legRaise),
       'flutter_kicks',
     );
-    expect(hasExactExerciseAnimation('Side Plank Hip Dip'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Side Plank Hip Dip', ExerciseMotionType.plank),
+      'side_plank_hip_dip',
+    );
+    expect(hasExactExerciseAnimation('Standing Single-Leg Curl'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
