@@ -1016,7 +1016,6 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'bird dog': 'bird_dog',
   'cable woodchopper (high-to-low)': 'cable_woodchopper',
   'cable woodchopper (low-to-high)': 'cable_woodchopper_low_to_high',
-  'rotary torso machine': 'rotary_torso_machine',
   'cable pallof press': 'cable_pallof_press',
   'dead bug': 'dead_bug',
   'bicycle crunch': 'bicycle_crunch',
