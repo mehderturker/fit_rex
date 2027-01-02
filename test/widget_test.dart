@@ -465,7 +465,11 @@ void main() {
       resolveCustomMediaSlug('Tate Press', ExerciseMotionType.skullCrusher),
       'tate_press',
     );
-    expect(hasExactExerciseAnimation('Heel Touches'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Heel Touches', ExerciseMotionType.crunch),
+      'heel_touches',
+    );
+    expect(hasExactExerciseAnimation('Flutter Kicks'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
