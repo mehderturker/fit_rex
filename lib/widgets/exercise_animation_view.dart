@@ -1011,6 +1011,10 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'v-up': 'v_up',
 };
 
+const Map<String, int> kMultiFrameExerciseCounts = {
+  'farmers_walk': 4,
+};
+
 bool hasExactExerciseAnimation(String exerciseName) =>
     kCustomExerciseMediaSlugs.containsKey(exerciseName.trim().toLowerCase());
 
@@ -1068,6 +1072,17 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
     );
 
     if (slug == null) return vectorFallback;
+
+    final multiCount = kMultiFrameExerciseCounts[slug];
+    if (multiCount != null && multiCount >= 3) {
+      return _MultiFrameNetworkPlayer(
+        frameUrls: List.generate(
+          multiCount,
+          (i) => '$_kMediaBaseUrl/${slug}_${i + 1}.webp',
+        ),
+        fallback: vectorFallback,
+      );
+    }
 
     return _TwoFrameNetworkPlayer(
       startUrl: '$_kMediaBaseUrl/${slug}_start.webp',
@@ -2335,6 +2350,88 @@ class _TwoFrameNetworkPlayerState extends State<_TwoFrameNetworkPlayer> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MultiFrameNetworkPlayer extends StatefulWidget {
+  final List<String> frameUrls;
+  final Widget fallback;
+
+  const _MultiFrameNetworkPlayer({
+    required this.frameUrls,
+    required this.fallback,
+  });
+
+  @override
+  State<_MultiFrameNetworkPlayer> createState() =>
+      _MultiFrameNetworkPlayerState();
+}
+
+class _MultiFrameNetworkPlayerState extends State<_MultiFrameNetworkPlayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: widget.frameUrls.length * 420),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) return widget.fallback;
+
+    return Container(
+      color: const Color(0xFF111317),
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (_, _) {
+          final total = widget.frameUrls.length;
+          final pos = _ctrl.value * total;
+          final idx = pos.floor() % total;
+          final nextIdx = (idx + 1) % total;
+          final blend = Curves.easeInOut.transform(pos - pos.floor());
+
+          return Stack(
+            fit: StackFit.expand,
+            children: List.generate(total, (i) {
+              double opacity = 0.0;
+              if (i == idx) {
+                opacity = 1.0 - blend;
+              } else if (i == nextIdx) {
+                opacity = blend;
+              }
+              return Opacity(
+                opacity: opacity,
+                child: Image.network(
+                  widget.frameUrls[i],
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) {
+                    if (!_hasError) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() => _hasError = true);
+                      });
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              );
+            }),
+          );
+        },
       ),
     );
   }
