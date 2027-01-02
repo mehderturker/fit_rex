@@ -275,7 +275,6 @@ const List<BodyRegion> kBodyRegions = [
       RegionExercise(regionId: 'core', name: 'Hanging Windshield Wiper', equipment: 'Pull-Up Bar', defaultKg: 0, defaultSets: 3, defaultReps: 10),
       RegionExercise(regionId: 'core', name: 'Side Plank', equipment: 'Mat · Bodyweight', defaultKg: 0, defaultSets: 3, defaultReps: 45, isTimeBased: true),
       RegionExercise(regionId: 'core', name: 'Side Plank Hip Dip', equipment: 'Mat · Bodyweight', defaultKg: 0, defaultSets: 3, defaultReps: 15),
-      RegionExercise(regionId: 'core', name: 'Farmer\'s Carry', equipment: 'Dumbbells / Kettlebells', defaultKg: 30, defaultSets: 3, defaultReps: 40, isTimeBased: true),
       RegionExercise(regionId: 'core', name: 'Ab Wheel Rollout', equipment: 'Ab Wheel', defaultKg: 0, defaultSets: 3, defaultReps: 12),
       RegionExercise(regionId: 'core', name: 'Standing Ab Wheel Rollout', equipment: 'Ab Wheel', defaultKg: 0, defaultSets: 3, defaultReps: 8),
       RegionExercise(regionId: 'core', name: 'Plank', equipment: 'Mat · Bodyweight', defaultKg: 0, defaultSets: 3, defaultReps: 60, isTimeBased: true),
@@ -732,7 +731,6 @@ const List<BodyRegion> kAdvancedBodyRegions = [
       RegionExercise(regionId: 'core', name: 'L-Sit Hold', equipment: 'Parallel Bars / Floor', defaultReps: 20, isTimeBased: true),
       RegionExercise(regionId: 'core', name: 'Mountain Climber', equipment: 'Mat · Bodyweight', defaultReps: 40, isTimeBased: true),
       RegionExercise(regionId: 'core', name: 'Stability Ball Pike', equipment: 'Stability Ball'),
-      RegionExercise(regionId: 'core', name: 'Farmer\'s Carry', equipment: 'Dumbbells / Kettlebells', defaultReps: 40, isTimeBased: true),
     ],
   ),
 ];
