@@ -457,7 +457,11 @@ void main() {
       resolveCustomMediaSlug('Ab Wheel Rollout', ExerciseMotionType.plank),
       'ab_wheel_rollout',
     );
-    expect(hasExactExerciseAnimation('Sissy Squat'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Sissy Squat', ExerciseMotionType.squat),
+      'sissy_squat',
+    );
+    expect(hasExactExerciseAnimation('Tate Press'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
