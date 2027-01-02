@@ -887,9 +887,11 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'glute kickback machine': 'glute_kickback_machine',
   'dumbbell reverse lunge': 'lunge',
   'bulgarian split squat': 'bulgarian_split_squat',
+  'pistol squat': 'pistol_squat',
   'leg extension': 'leg_extension',
   'single-leg extension': 'leg_extension',
   'seated leg curl': 'leg_curl',
+  'lying leg curl': 'lying_leg_curl',
   'nordic hamstring curl': 'nordic_hamstring_curl',
   'cable pull-through': 'cable_pull_through',
   'standing calf raise': 'calf_raise',
@@ -921,6 +923,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'weighted back extension': 'back_extension',
   'superman': 'superman',
   'seated cable row': 'seated_row',
+  'machine row': 'machine_row',
   't-bar row': 't_bar_row',
   'chest-supported t-bar row': 't_bar_row',
   'barbell shrug': 'barbell_shrug',
@@ -932,6 +935,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'push press': 'overhead_press',
   'seated dumbbell shoulder press': 'dumbbell_shoulder_press',
   'dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'machine shoulder press': 'machine_shoulder_press',
   'arnold press': 'arnold_press',
   'dumbbell lateral raise': 'lateral_raise',
   'cable lateral raise': 'cable_lateral_raise',
@@ -946,6 +950,8 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'cable reverse fly': 'cable_reverse_fly',
   // Arms
   'dumbbell biceps curl': 'biceps_curl',
+  'incline dumbbell curl': 'incline_dumbbell_curl',
+  'machine biceps curl': 'machine_biceps_curl',
   'ez-bar curl': 'ez_bar_curl',
   'barbell biceps curl': 'barbell_biceps_curl',
   'barbell curl': 'barbell_biceps_curl',
@@ -975,6 +981,7 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'bench dips': 'bench_dips',
   'cable kickback': 'cable_kickback',
   'dumbbell kickback': 'dumbbell_kickback',
+  'machine triceps extension': 'machine_triceps_extension',
   // Core
   'plank': 'plank',
   'weighted plank': 'plank',
@@ -999,6 +1006,9 @@ const Map<String, String> kCustomExerciseMediaSlugs = {
   'hanging knee raise': 'leg_raise',
   "captain's chair leg raise": 'captains_chair_leg_raise',
   'dragon flag': 'dragon_flag',
+  "farmer's walk": 'farmers_walk',
+  'mountain climber': 'mountain_climber',
+  'v-up': 'v_up',
 };
 
 bool hasExactExerciseAnimation(String exerciseName) =>
