@@ -481,7 +481,11 @@ void main() {
       resolveCustomMediaSlug('Standing Single-Leg Curl', ExerciseMotionType.legCurl),
       'standing_single_leg_curl',
     );
-    expect(hasExactExerciseAnimation('Resistance Band Squat'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Resistance Band Squat', ExerciseMotionType.squat),
+      'resistance_band_squat',
+    );
+    expect(hasExactExerciseAnimation('Nonexistent Exercise XYZ'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',
