@@ -433,12 +433,59 @@ void main() {
       resolveCustomMediaSlug('Romanian Deadlift (RDL)', ExerciseMotionType.deadlift),
       'romanian_deadlift',
     );
-    expect(hasExactExerciseAnimation('Hammer Curl'), isFalse);
     expect(
       resolveCustomMediaSlug('Hammer Curl', ExerciseMotionType.bicepsCurl),
-      isNull,
+      'hammer_curl',
     );
-    expect(hasExactExerciseAnimation('Smith Machine Squat'), isFalse);
+    expect(
+      resolveCustomMediaSlug('Face Pull', ExerciseMotionType.bentOverRow),
+      'face_pull',
+    );
+    expect(
+      resolveCustomMediaSlug('Bulgarian Split Squat', ExerciseMotionType.squat),
+      'bulgarian_split_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Reverse Pec Deck Fly', ExerciseMotionType.bentOverRow),
+      'reverse_pec_deck_fly',
+    );
+    expect(
+      resolveCustomMediaSlug('Smith Machine Squat', ExerciseMotionType.squat),
+      'smith_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Ab Wheel Rollout', ExerciseMotionType.plank),
+      'ab_wheel_rollout',
+    );
+    expect(
+      resolveCustomMediaSlug('Sissy Squat', ExerciseMotionType.squat),
+      'sissy_squat',
+    );
+    expect(
+      resolveCustomMediaSlug('Tate Press', ExerciseMotionType.skullCrusher),
+      'tate_press',
+    );
+    expect(
+      resolveCustomMediaSlug('Heel Touches', ExerciseMotionType.crunch),
+      'heel_touches',
+    );
+    expect(
+      resolveCustomMediaSlug('Flutter Kicks', ExerciseMotionType.legRaise),
+      'flutter_kicks',
+    );
+    expect(
+      resolveCustomMediaSlug('Side Plank Hip Dip', ExerciseMotionType.plank),
+      'side_plank_hip_dip',
+    );
+    expect(
+      resolveCustomMediaSlug('Standing Single-Leg Curl', ExerciseMotionType.legCurl),
+      'standing_single_leg_curl',
+    );
+    expect(
+      resolveCustomMediaSlug('Resistance Band Squat', ExerciseMotionType.squat),
+      'resistance_band_squat',
+    );
+    expect(hasExactExerciseAnimation('Nonexistent Exercise XYZ'), isFalse);
   });
 
   testWidgets('CaloriesScreen meal tap shows Düzenle and Sil and updates meal',

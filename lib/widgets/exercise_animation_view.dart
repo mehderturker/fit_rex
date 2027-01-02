@@ -833,82 +833,256 @@ const Map<ExerciseMotionType, String> kCustomMotionMediaSlugs = {
 const Map<String, String> kCustomExerciseMediaSlugs = {
   // Chest
   'barbell bench press': 'barbell_bench_press',
+  'smith machine flat bench press': 'smith_machine_flat_bench_press',
   'flat dumbbell press': 'dumbbell_bench_press',
   'dumbbell bench press': 'dumbbell_bench_press',
   'chest press machine': 'machine_chest_press',
   'machine chest press': 'machine_chest_press',
   'incline machine chest press': 'machine_chest_press',
   'decline machine chest press': 'machine_chest_press',
-  'plate-loaded iso-lateral chest press': 'machine_chest_press',
-  'incline barbell bench press': 'incline_press',
-  'smith machine incline bench press': 'incline_press',
+  'plate-loaded iso-lateral chest press': 'plate_loaded_iso_lateral_chest_press',
+  'plate-loaded iso-lateral incline press': 'plate_loaded_iso_lateral_incline_press',
+  'incline dumbbell press': 'incline_dumbbell_press',
+  'incline barbell bench press': 'incline_barbell_bench_press',
+  'smith machine incline bench press': 'incline_barbell_bench_press',
+  'landmine chest press': 'landmine_chest_press',
+  'decline barbell bench press': 'decline_bench_press',
+  'decline dumbbell bench press': 'decline_dumbbell_bench_press',
+  'smith machine decline bench press': 'decline_bench_press',
   'dumbbell fly': 'chest_fly',
+  'dumbbell squeeze press (hex press)': 'dumbbell_squeeze_press',
   'incline dumbbell flyes': 'chest_fly',
   'decline dumbbell flyes': 'chest_fly',
+  'pec deck fly': 'pec_deck_fly',
   'cable crossover': 'cable_crossover',
+  'seated cable chest press': 'seated_cable_chest_press',
+  'standing cable chest press': 'standing_cable_chest_press',
   'high-to-low cable crossover': 'cable_crossover',
   'low-to-high cable fly': 'cable_crossover',
   'incline cable fly': 'cable_crossover',
   'push-up': 'push_up',
+  'resistance band chest press': 'resistance_band_chest_press',
+  'resistance band fly': 'resistance_band_fly',
+  'diamond push-up': 'diamond_push_up',
   'chest dips': 'dips',
+  'ring dips': 'ring_dips',
   'weighted chest dips': 'dips',
   'triceps dips': 'dips',
   'weighted triceps dips': 'dips',
   // Legs
   'barbell back squat': 'squat',
-  'barbell box squat': 'squat',
+  'bodyweight squat': 'bodyweight_squat',
+  'resistance band squat': 'resistance_band_squat',
+  'resistance band lateral walk': 'resistance_band_lateral_walk',
+  'landmine squat': 'landmine_squat',
+  'jump squat': 'jump_squat',
+  'wall sit': 'wall_sit',
+  'barbell box squat': 'barbell_box_squat',
+  'front squat': 'front_squat',
+  'smith machine squat': 'smith_squat',
+  'hack squat': 'hack_squat',
+  'pendulum squat': 'pendulum_squat',
+  'belt squat': 'belt_squat',
+  'box jump': 'box_jump',
+  'leg press': 'leg_press',
+  'single-leg press': 'single_leg_press',
   'dumbbell goblet squat': 'goblet_squat',
   'goblet squat': 'goblet_squat',
   'deadlift': 'deadlift',
-  'sumo deadlift': 'deadlift',
-  'rack pull': 'deadlift',
+  'dumbbell deadlift': 'dumbbell_deadlift',
+  'sumo deadlift': 'sumo_deadlift',
+  'rack pull': 'rack_pull',
   'romanian deadlift (rdl)': 'romanian_deadlift',
+  'dumbbell romanian deadlift': 'dumbbell_romanian_deadlift',
+  'single-leg dumbbell romanian deadlift': 'single_leg_dumbbell_romanian_deadlift',
+  'smith machine romanian deadlift': 'smith_machine_romanian_deadlift',
   'romanian deadlift': 'romanian_deadlift',
   'stiff-legged deadlift': 'romanian_deadlift',
+  'barbell good morning': 'barbell_good_morning',
   'walking dumbbell lunge': 'lunge',
-  'dumbbell reverse lunge': 'lunge',
+  'dumbbell step-up': 'dumbbell_step_up',
+  'glute kickback machine': 'glute_kickback_machine',
+  'dumbbell reverse lunge': 'dumbbell_reverse_lunge',
+  'bulgarian split squat': 'bulgarian_split_squat',
+  'pistol squat': 'pistol_squat',
+  'sissy squat': 'sissy_squat',
+  'dumbbell side lunge': 'dumbbell_side_lunge',
   'leg extension': 'leg_extension',
-  'single-leg extension': 'leg_extension',
+  'single-leg extension': 'single_leg_extension',
   'seated leg curl': 'leg_curl',
+  'lying leg curl': 'lying_leg_curl',
+  'standing single-leg curl': 'standing_single_leg_curl',
+  'resistance band leg curl': 'resistance_band_leg_curl',
+  'nordic hamstring curl': 'nordic_hamstring_curl',
+  'cable pull-through': 'cable_pull_through',
   'standing calf raise': 'calf_raise',
+  'bodyweight calf raise': 'bodyweight_calf_raise',
+  'single-leg dumbbell calf raise': 'single_leg_dumbbell_calf_raise',
+  'smith machine calf raise': 'smith_machine_calf_raise',
+  'seated calf raise machine': 'seated_calf_raise',
+  'donkey calf raise machine': 'donkey_calf_raise',
   'hip thrust': 'hip_thrust',
-  'barbell glute bridge': 'hip_thrust',
+  'glute bridge': 'glute_bridge',
+  'single-leg glute bridge': 'single_leg_glute_bridge',
+  'resistance band glute bridge': 'resistance_band_glute_bridge',
+  'resistance band kickback': 'resistance_band_kickback',
+  'smith machine hip thrust': 'smith_machine_hip_thrust',
+  'barbell glute bridge': 'barbell_glute_bridge',
+  'hip abduction machine': 'hip_abduction',
+  'hip adduction machine': 'hip_adduction',
+  'kettlebell swing': 'kettlebell_swing',
   // Back
   'barbell bent-over row': 'bent_over_row',
   'pendlay row': 'bent_over_row',
+  'inverted row': 'inverted_row',
+  'landmine row': 'landmine_row',
   'dumbbell bent-over row': 'dumbbell_bent_over_row',
   'chest-supported dumbbell row': 'dumbbell_bent_over_row',
   'dumbbell row': 'dumbbell_bent_over_row',
   'lat pulldown': 'lat_pulldown',
+  'resistance band lat pulldown': 'resistance_band_lat_pulldown',
+  'resistance band row': 'resistance_band_row',
   'close-grip lat pulldown': 'lat_pulldown',
+  'straight-arm pulldown': 'straight_arm_pulldown',
+  'dumbbell pullover': 'dumbbell_pullover',
   'pull-up': 'pull_up',
+  'assisted pull-up': 'assisted_pull_up',
   'weighted pull-up': 'pull_up',
+  'chin-up': 'chin_up',
+  'weighted chin-up': 'chin_up',
+  'back extension (hyperextension)': 'back_extension',
+  'weighted back extension': 'back_extension',
+  'superman': 'superman',
   'seated cable row': 'seated_row',
+  'machine row': 'machine_row',
+  'plate-loaded iso-lateral row': 'plate_loaded_iso_lateral_row',
+  't-bar row': 't_bar_row',
+  'chest-supported t-bar row': 'chest_supported_t_bar_row',
+  'barbell shrug': 'barbell_shrug',
+  'dumbbell shrugs': 'dumbbell_shrugs',
+  'cable shrug': 'cable_shrug',
   // Shoulders
   'overhead barbell press (ohp)': 'overhead_press',
+  'pike push-up': 'pike_push_up',
+  'handstand push-up': 'handstand_push_up',
   'push press': 'overhead_press',
   'seated dumbbell shoulder press': 'dumbbell_shoulder_press',
   'dumbbell shoulder press': 'dumbbell_shoulder_press',
+  'machine shoulder press': 'machine_shoulder_press',
+  'plate-loaded iso-lateral shoulder press': 'plate_loaded_iso_lateral_shoulder_press',
+  'landmine shoulder press': 'landmine_shoulder_press',
+  'smith machine shoulder press': 'smith_machine_shoulder_press',
+  'arnold press': 'arnold_press',
   'dumbbell lateral raise': 'lateral_raise',
+  'cable lateral raise': 'cable_lateral_raise',
+  'resistance band lateral raise': 'resistance_band_lateral_raise',
+  'resistance band shoulder press': 'resistance_band_shoulder_press',
+  'machine lateral raise': 'machine_lateral_raise',
+  'barbell upright row': 'barbell_upright_row',
+  'cable upright row': 'cable_upright_row',
   'dumbbell front raise': 'front_raise',
+  'barbell front raise': 'barbell_front_raise',
+  'cable front raise': 'cable_front_raise',
+  'face pull': 'face_pull',
+  'reverse pec deck fly': 'reverse_pec_deck_fly',
+  'bent-over dumbbell reverse fly': 'bent_over_dumbbell_reverse_fly',
+  'chest-supported dumbbell reverse fly': 'chest_supported_dumbbell_reverse_fly',
+  'cable reverse fly': 'cable_reverse_fly',
+  'resistance band pull-apart': 'resistance_band_pull_apart',
   // Arms
   'dumbbell biceps curl': 'biceps_curl',
+  'resistance band biceps curl': 'resistance_band_biceps_curl',
+  'incline dumbbell curl': 'incline_dumbbell_curl',
+  'machine biceps curl': 'machine_biceps_curl',
+  'ez-bar curl': 'ez_bar_curl',
   'barbell biceps curl': 'barbell_biceps_curl',
   'barbell curl': 'barbell_biceps_curl',
   'cable biceps curl': 'cable_biceps_curl',
-  'high cable curl': 'cable_biceps_curl',
+  'high cable curl': 'high_cable_curl',
+  'bayesian cable curl': 'bayesian_cable_curl',
+  'barbell drag curl': 'barbell_drag_curl',
+  'cable drag curl': 'cable_drag_curl',
+  'dumbbell drag curl': 'dumbbell_drag_curl',
+  'hammer curl': 'hammer_curl',
+  'resistance band hammer curl': 'resistance_band_hammer_curl',
+  'cable rope hammer curl': 'cable_rope_hammer_curl',
+  'cross-body hammer curl': 'hammer_curl',
+  'preacher curl': 'preacher_curl',
+  'dumbbell preacher curl': 'dumbbell_preacher_curl',
+  'preacher barbell curl': 'preacher_barbell_curl',
+  'preacher cable curl': 'preacher_cable_curl',
+  'machine preacher curl': 'machine_preacher_curl',
+  'preacher ez-bar curl': 'preacher_curl',
+  'spider curl': 'spider_curl',
+  'concentration curl': 'concentration_curl',
+  'zottman curl': 'zottman_curl',
   'cable triceps pushdown': 'triceps_pushdown',
+  'resistance band triceps pushdown': 'resistance_band_triceps_pushdown',
+  'resistance band overhead extension': 'resistance_band_overhead_extension',
   'cable rope triceps pushdown': 'triceps_pushdown',
   'v-bar triceps pushdown': 'triceps_pushdown',
+  'reverse-grip cable pushdown': 'reverse_grip_cable_pushdown',
   'ez-bar skull crusher': 'skull_crusher',
+  'barbell lying triceps extension (skull crusher)': 'barbell_lying_triceps_extension',
+  'bodyweight triceps extension': 'bodyweight_triceps_extension',
+  'dumbbell lying triceps extension': 'dumbbell_lying_triceps_extension',
+  'tate press': 'tate_press',
+  'seated triceps dip machine': 'seated_triceps_dip_machine',
+  'assisted triceps dip machine': 'assisted_triceps_dip_machine',
   'incline ez-bar skull crusher': 'skull_crusher',
+  'overhead dumbbell extension': 'overhead_dumbbell_extension',
+  'seated dumbbell overhead triceps extension': 'overhead_dumbbell_extension',
+  'cable rope overhead triceps extension': 'cable_rope_overhead_triceps_extension',
+  'overhead cable extension': 'cable_rope_overhead_triceps_extension',
+  'close-grip bench press': 'close_grip_bench_press',
+  'smith machine close-grip bench press': 'close_grip_bench_press',
+  'bench dips': 'bench_dips',
+  'cable kickback': 'cable_kickback',
+  'dumbbell kickback': 'dumbbell_kickback',
+  'machine triceps extension': 'machine_triceps_extension',
   // Core
   'plank': 'plank',
   'weighted plank': 'plank',
+  'side plank': 'side_plank',
+  'side plank hip dip': 'side_plank_hip_dip',
   'crunch': 'crunch',
+  'resistance band crunch': 'resistance_band_crunch',
+  'resistance band woodchopper': 'resistance_band_woodchopper',
   'weighted crunch': 'crunch',
+  'ab crunch machine': 'ab_crunch_machine',
+  'cable crunch': 'cable_crunch',
+  'reverse crunch': 'reverse_crunch',
+  'decline sit-up': 'decline_sit_up',
+  'weighted decline sit-up': 'decline_sit_up',
+  'hollow body hold': 'hollow_body_hold',
+  'bird dog': 'bird_dog',
+  'cable woodchopper (high-to-low)': 'cable_woodchopper',
+  'cable woodchopper (low-to-high)': 'cable_woodchopper_low_to_high',
+  'cable pallof press': 'cable_pallof_press',
+  'dead bug': 'dead_bug',
+  'bicycle crunch': 'bicycle_crunch',
+  'russian twist': 'russian_twist',
+  'landmine twist': 'landmine_twist',
+  'ab wheel rollout': 'ab_wheel_rollout',
+  'standing ab wheel rollout': 'standing_ab_wheel_rollout',
   'hanging leg raise': 'leg_raise',
-  'hanging knee raise': 'leg_raise',
+  'leg raise': 'leg_raise_floor',
+  'hanging knee raise': 'hanging_knee_raise',
+  "captain's chair leg raise": 'captains_chair_leg_raise',
+  'dragon flag': 'dragon_flag',
+  'flutter kicks': 'flutter_kicks',
+  'hanging windshield wiper': 'hanging_windshield_wiper',
+  'heel touches': 'heel_touches',
+  'l-sit hold': 'l_sit_hold',
+  'plank shoulder tap': 'plank_shoulder_tap',
+  'stability ball pike': 'stability_ball_pike',
+  "farmer's walk": 'farmers_walk',
+  'mountain climber': 'mountain_climber',
+  'v-up': 'v_up',
+};
+
+const Map<String, int> kMultiFrameExerciseCounts = {
+  'farmers_walk': 4,
 };
 
 bool hasExactExerciseAnimation(String exerciseName) =>
@@ -968,6 +1142,17 @@ class _ExerciseAnimationViewState extends State<ExerciseAnimationView>
     );
 
     if (slug == null) return vectorFallback;
+
+    final multiCount = kMultiFrameExerciseCounts[slug];
+    if (multiCount != null && multiCount >= 3) {
+      return _MultiFrameNetworkPlayer(
+        frameUrls: List.generate(
+          multiCount,
+          (i) => '$_kMediaBaseUrl/${slug}_${i + 1}.webp',
+        ),
+        fallback: vectorFallback,
+      );
+    }
 
     return _TwoFrameNetworkPlayer(
       startUrl: '$_kMediaBaseUrl/${slug}_start.webp',
@@ -2235,6 +2420,88 @@ class _TwoFrameNetworkPlayerState extends State<_TwoFrameNetworkPlayer> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MultiFrameNetworkPlayer extends StatefulWidget {
+  final List<String> frameUrls;
+  final Widget fallback;
+
+  const _MultiFrameNetworkPlayer({
+    required this.frameUrls,
+    required this.fallback,
+  });
+
+  @override
+  State<_MultiFrameNetworkPlayer> createState() =>
+      _MultiFrameNetworkPlayerState();
+}
+
+class _MultiFrameNetworkPlayerState extends State<_MultiFrameNetworkPlayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: widget.frameUrls.length * 420),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) return widget.fallback;
+
+    return Container(
+      color: const Color(0xFF111317),
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (_, _) {
+          final total = widget.frameUrls.length;
+          final pos = _ctrl.value * total;
+          final idx = pos.floor() % total;
+          final nextIdx = (idx + 1) % total;
+          final blend = Curves.easeInOut.transform(pos - pos.floor());
+
+          return Stack(
+            fit: StackFit.expand,
+            children: List.generate(total, (i) {
+              double opacity = 0.0;
+              if (i == idx) {
+                opacity = 1.0 - blend;
+              } else if (i == nextIdx) {
+                opacity = blend;
+              }
+              return Opacity(
+                opacity: opacity,
+                child: Image.network(
+                  widget.frameUrls[i],
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) {
+                    if (!_hasError) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() => _hasError = true);
+                      });
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              );
+            }),
+          );
+        },
       ),
     );
   }
